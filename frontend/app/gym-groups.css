@@ -84,7 +84,14 @@
 /* Match the spacing between the Social hero and its detail pages. */
 .sc-gyms{padding:30px 0 12px}
 @media(width < 768px){.sc-gyms{padding-top:20px}}
-.gg-gym-switcher{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin:0 0 28px;padding:18px 20px;background:var(--surface,#fff);border:1px solid #d8e0e6;border-radius:16px}
-.gg-gym-switcher .gg-field{flex:1 1 260px;max-width:480px}
-.gg-gym-switcher .gg-small{flex:1 1 220px;margin:0 0 12px}
-@media(max-width:600px){.gg-gym-switcher{padding:14px;gap:8px}.gg-gym-switcher .gg-small{margin:0}}
+.gg-my-gyms{margin-bottom:28px}
+.gg-my-gyms header{margin-bottom:16px}
+.gg-my-gyms header h3{margin:0 0 6px}
+.gg-my-gyms-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gg-my-gyms-list>button{display:flex;align-items:center;gap:14px;width:100%;min-width:0;padding:18px;text-align:left;background:#fff;border:1px solid #d8e0e6;border-radius:16px;color:#253332}
+.gg-my-gyms-list>button:hover{border-color:#a88717;background:#fffbed}
+.gg-my-gyms-list>button>span:nth-child(2){display:grid;gap:5px;min-width:0;flex:1}
+.gg-my-gyms-list strong{overflow-wrap:anywhere}
+.gg-my-gyms-list small{color:#4e626d}
+.gg-my-gym-icon{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:12px;background:#ffe43b;color:#253332}
+@media(max-width:600px){.gg-my-gyms-list{grid-template-columns:1fr}.gg-my-gyms-list>button{padding:14px}}

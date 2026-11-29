@@ -4,7 +4,7 @@ Apply `backend/migrations/20261129_gym_groups_v14_multiple_memberships.sql` in t
 
 The migration preserves existing gym data. Memberships and pending requests use `(gym_id, user_id)` keys; ownership is no longer unique per account. The 100-member limit still applies separately to each gym.
 
-The **Your gyms** selector opens each gym with the account's role there. **Join or create another gym** opens discovery and creation without requiring departure from existing gyms. Pending approvals can coexist across gyms.
+The **Your gyms** selection page lists existing memberships alongside gym discovery and creation. Open a gym to use the account's role there. **Back to gyms** returns to selection; **Back to community** then returns to Social. Pending approvals can coexist across gyms.
 
 All gym operations use the v14 RPC with an explicit gym ID. Nested implementation functions inherit a transaction-local scope. Earlier RPCs are private helpers, preventing callers from bypassing the selected gym or staff permissions. Notification reads remain account-wide and their gym links select the destination gym.
 
