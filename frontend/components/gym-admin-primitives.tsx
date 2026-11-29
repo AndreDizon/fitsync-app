@@ -1,5 +1,7 @@
 'use client'
 
+import { useGymRequest } from './gym-request-context'
+
 import {
   createContext,
   useContext,
@@ -23,7 +25,6 @@ import {
   historyContainsDay,
   type HistoryRange,
 } from '../../shared/gym-history'
-import { gymRequest } from '@/lib/gym-groups'
 import '@/app/gym-admin.css'
 
 export const AdminFeedbackContext = createContext('')
@@ -398,6 +399,8 @@ export function AdminReport<T>({
   version?: number
   refreshToken?: unknown
 }) {
+ const gymRequest=useGymRequest()
+
   const [range, setRange] = useState(emptyHistoryRange),
     [query, setQuery] = useState(''),
     [page, setPage] = useState(0),

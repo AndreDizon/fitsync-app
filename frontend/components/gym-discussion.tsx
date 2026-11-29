@@ -1,8 +1,9 @@
 "use client";
+
+import { useGymRequest } from './gym-request-context'
 import { useEffect, useRef, useState } from "react";
 import { Pin, Send, Share2, MessageCircle } from "lucide-react";
 import {
-  gymRequest,
   type GymMembership,
   type GymAction,
   type GymAnnouncement,
@@ -36,6 +37,8 @@ export function GymDiscussion({
   initialView?: "share";
   framed?: boolean;
 }) {
+ const gymRequest=useGymRequest()
+
   const admin = membership.role === "admin",
     manager = admin || membership.role === "staff",
     zone = membership.gym!.time_zone || "Asia/Manila";

@@ -1,8 +1,10 @@
 'use client'
 
+import { useGymRequest } from './gym-request-context'
+
 import { useEffect, useRef, useState } from 'react'
 import { Download, Plus, RefreshCw } from 'lucide-react'
-import { gymRequest, gymTimeZoneLabel, type GymMembership } from '@/lib/gym-groups'
+import { gymTimeZoneLabel, type GymMembership } from '@/lib/gym-groups'
 import { incomeCsv, incomeMoney, type GymIncomeData, type IncomeEntry } from '@/lib/gym-income'
 import { dateInZone } from '../../shared/progress'
 import { useConfirmation } from './confirm-dialog'
@@ -13,6 +15,8 @@ const methods=[['cash','Cash'],['bank','Bank transfer'],['ewallet','E-wallet'],[
 const day=(value:string)=>new Date(value+'T12:00:00Z').toLocaleDateString(undefined,{timeZone:'UTC',year:'numeric',month:'short',day:'numeric'})
 
 export function GymIncome({membership,locked}:{membership:GymMembership;locked:boolean}){
+ const gymRequest=useGymRequest()
+
  const today=dateInZone(membership.gym?.time_zone||'Asia/Manila')
  const [year,setYear]=useState(Number(today.slice(0,4))),[month,setMonth]=useState(Number(today.slice(5,7))),[page,setPage]=useState(0),[version,setVersion]=useState(0),[currency,setCurrency]=useState('')
  const [data,setData]=useState<GymIncomeData|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')

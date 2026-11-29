@@ -1,9 +1,10 @@
 "use client";
 
+import { useGymRequest } from './gym-request-context'
+
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import {
-  gymRequest,
   gymTimeZoneLabel,
   type GymAction,
   type GymMembership,
@@ -30,6 +31,8 @@ export function GymSessionsCard({
   onAction: GymAction;
   defaultOpen?: boolean;
 }) {
+ const gymRequest=useGymRequest()
+
   const admin = membership.role === "admin",
     zone = membership.gym!.time_zone || "Asia/Manila";
   const [kind, setKind] = useState("all"),

@@ -1,8 +1,10 @@
 'use client'
 
+import { useGymRequest } from './gym-request-context'
+
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CalendarDays, ClipboardList, MessageCircle, Pin, Plus, Settings2, Users } from 'lucide-react'
-import { gymRequest, gymTimeZoneLabel, type GymAction, type GymAnnouncement, type GymMembership, type GymTab } from '@/lib/gym-groups'
+import { gymTimeZoneLabel, type GymAction, type GymAnnouncement, type GymMembership, type GymTab } from '@/lib/gym-groups'
 import { GymAttendance, GymMembershipPlans } from './gym-management-tools'
 import { GymIncome } from './gym-income'
 import { GymAdminWorkspace } from './gym-admin-workspace'
@@ -103,6 +105,8 @@ export function Sessions({membership,manager,locked,onAction}:{membership:GymMem
 }
 
 export function SharedPlaylists({membership,owner,manager,locked,onAction,initialShare=false}:{membership:GymMembership;owner:string;manager:boolean;locked:boolean;onAction:GymAction;initialShare?:boolean}){
+ const gymRequest=useGymRequest()
+
  const [saved,setSaved]=useState<Playlist[]>([]),[selected,setSelected]=useState(''),[loading,setLoading]=useState(initialShare),[importing,setImporting]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[showShare,setShowShare]=useState(false)
  const confirm=useConfirmation(),alive=useRef(true),items=membership.playlists||[]
  useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])

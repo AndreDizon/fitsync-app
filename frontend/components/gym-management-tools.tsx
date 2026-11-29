@@ -1,8 +1,10 @@
 'use client'
 
+import { useGymRequest } from './gym-request-context'
+
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ClipboardCheck } from 'lucide-react'
-import { gymRequest, gymTimeZoneLabel, type GymAction, type GymMembership } from '@/lib/gym-groups'
+import { gymTimeZoneLabel, type GymAction, type GymMembership } from '@/lib/gym-groups'
 import { GymDailyCheckins } from './gym-daily-checkins'
 import { HistoryDateFilter } from './gym-history-filter'
 import { emptyHistoryRange } from '../../shared/gym-history'
@@ -23,6 +25,8 @@ export { GymMembershipPlans } from './gym-membership-tools'
 type AttendanceSession={id:string;title:string;starts_at:string;ends_at:string;attended:number;my_status:string|null}
 type AttendanceMember={user_id:string;username:string;reserved:boolean;status:string}
 export function GymAttendance({membership,locked,onAction,view,onViewChange}:{membership:GymMembership;locked:boolean;onAction:GymAction;view?:'daily'|'sessions';onViewChange?:(view:'daily'|'sessions')=>void}){
+ const gymRequest=useGymRequest()
+
  const manager=membership.role==='admin'||membership.role==='staff',zone=membership.gym?.time_zone||'Asia/Manila'
  const [sessions,setSessions]=useState<AttendanceSession[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(0),[id,setId]=useState(''),[roster,setRoster]=useState<AttendanceMember[]>([]),[session,setSession]=useState<AttendanceSession|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[version,setVersion]=useState(0)
  const [range,setRange]=useState(emptyHistoryRange)

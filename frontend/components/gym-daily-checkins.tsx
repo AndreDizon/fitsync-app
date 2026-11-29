@@ -1,10 +1,12 @@
 'use client'
 
+import { useGymRequest } from './gym-request-context'
+
 import { useEffect, useRef, useState } from 'react'
 import { Check, ClipboardCheck, RefreshCw } from 'lucide-react'
 import { HistoryDateFilter, HistoryPagination } from './gym-history-filter'
 import { emptyHistoryRange } from '../../shared/gym-history'
-import { gymRequest, gymTimeZoneLabel, type GymMembership } from '@/lib/gym-groups'
+import { gymTimeZoneLabel, type GymMembership } from '@/lib/gym-groups'
 
 type Checkins = {
  today: string; timeZone: string; checkedInAt: string | null; checkedInConfirmedAt: string | null; total: number; pending: number; checkedOutAt?:string|null; openVisit?:{checked_on:string;checked_at:string}|null;
@@ -13,6 +15,8 @@ type Checkins = {
 const stamp = (value: string, zone: string) => new Intl.DateTimeFormat(undefined, { timeZone: zone, year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(value))
 
 export function GymDailyCheckins({ membership, locked, tableView = false }: { membership: GymMembership; locked: boolean; tableView?: boolean }) {
+ const gymRequest=useGymRequest()
+
  const admin = membership.role === 'admin'
  const [page, setPage] = useState(0), [version, setVersion] = useState(0)
  const [range,setRange]=useState(emptyHistoryRange)

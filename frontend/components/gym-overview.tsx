@@ -1,8 +1,10 @@
 'use client'
 
+import { useGymRequest } from './gym-request-context'
+
 import { useEffect, useState } from 'react'
 import { ArrowRight, RefreshCw } from 'lucide-react'
-import { gymRequest, gymTimeZoneLabel, type GymMembership } from '@/lib/gym-groups'
+import { gymTimeZoneLabel, type GymMembership } from '@/lib/gym-groups'
 import { dateInZone } from '../../shared/progress'
 import { gymMemberCoverage, gymRenewalsDue } from '../../shared/gym-workflow'
 
@@ -13,6 +15,8 @@ const day = (value: string) => new Date(value + 'T12:00:00Z').toLocaleDateString
 const OverviewAction = ({ title, detail, onClick, count }: { title: string; detail: string; onClick: () => void; count?: number }) => <button type="button" className="gg-overview-action" onClick={onClick}><span><strong>{title}</strong><small>{detail}</small></span>{count !== undefined && <span className="gg-overview-count">{count}</span>}<ArrowRight size={17}/></button>
 
 export function GymOverview({ membership, owner, onOpen }: { membership: GymMembership; owner: string; onOpen: OpenSection }) {
+ const gymRequest=useGymRequest()
+
  const admin = membership.role === 'admin', manager = admin || membership.role === 'staff', zone = membership.gym?.time_zone || 'Asia/Manila'
  const [visits, setVisits] = useState<VisitSummary | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState(''), [version, setVersion] = useState(0)
  useEffect(() => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useGymRequest } from './gym-request-context'
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Building2,
@@ -14,7 +16,6 @@ import {
   History,
 } from "lucide-react";
 import {
-  gymRequest,
   type GymMembership,
   type GymAction,
   type GymMember,
@@ -115,6 +116,8 @@ export function GymAdminWorkspace({
   initialTab?: string;
   actionError?: string;
 }) {
+ const gymRequest=useGymRequest()
+
   const aliases: Record<string, string> = {
     team: "members",
     activity: "members",
@@ -582,6 +585,7 @@ type Visit = {
   confirmed_at: string | null;
 };
 function Attendance({ data, locked, run, openSessions = false }: AdminPageProps & { openSessions?: boolean }) {
+  const gymRequest = useGymRequest()
   const [person, setPerson] = useState<Visit | null>(null),
     [version, setVersion] = useState(0),
     [busy, setBusy] = useState(false),

@@ -17,7 +17,7 @@ async function run(request:Request,write:boolean){
   }else{
     const params=new URL(request.url).searchParams
     action=['list','discussion','read_playlist','attendance','notifications','income','income_export','checkins','admin_data','admin_report','session_registrations'].includes(params.get('action')||'')?params.get('action')!:'mine'
-    doc={q:params.get('q')||'',page:params.get('page')||'0',id:params.get('id')||'',year:params.get('year')||'',month:params.get('month')||'',scope:params.get('scope')||'mine',from:params.get('from')||'',to:params.get('to')||'',kind:params.get('kind')||'',userId:params.get('userId')||''}
+    doc={gymId:params.get('gymId')||'',directory:params.get('directory')==='true',q:params.get('q')||'',page:params.get('page')||'0',id:params.get('id')||'',year:params.get('year')||'',month:params.get('month')||'',scope:params.get('scope')||'mine',from:params.get('from')||'',to:params.get('to')||'',kind:params.get('kind')||'',userId:params.get('userId')||''}
   }
   if(action==='share_playlist'){
     if(!isUUID(doc.playlistId))return json({error:'Choose one of your saved workout playlists.'},400)
@@ -27,13 +27,10 @@ async function run(request:Request,write:boolean){
     const parsed=parsePlaylist(playlistResult(source.data))
     if(!parsed.data||!parsed.data.items.length)return json({error:parsed.error||'Add an exercise before sharing this playlist.'},400)
     // Share a sanitized snapshot, never the encrypted record or private account fields.
-    doc={playlist:parsed.data}
+    doc={gymId:doc.gymId,playlist:parsed.data}
   }
-  const settingsCardAction=['rename_gym','save_gym_guidance','transfer_leave'].includes(action)
-  const sessionAction=['mine','admin_data','create_session'].includes(action)
-  let result=await auth.client!.rpc(action==='post_announcement'?'gym_group_action_v13':sessionAction?'gym_group_action_v12':settingsCardAction?'gym_group_action_v11':'gym_group_action_v10',{action,doc})
-  if(sessionAction&&action!=='create_session'&&result.error?.code==='PGRST202')result=await auth.client!.rpc('gym_group_action_v10',{action,doc})
-  if(result.error)return json({error:result.error.code==='PGRST202'?(action==='post_announcement'?'Apply the staff workspace (v13) migration after v12.':action==='create_session'?'Apply the events and group sessions (v12) migration after v11.':settingsCardAction?'Apply the settings cards (v11) migration after v10.':'Apply the admin workspace (v10) migration after v9.'):result.error.message},result.error.code==='PGRST202'?503:400)
+  const result=await auth.client!.rpc('gym_group_action_v14',{action,doc})
+  if(result.error)return json({error:result.error.code==='PGRST202'?'Apply the multiple gym memberships (v14) migration after v13.':result.error.message},result.error.code==='PGRST202'?503:400)
   return json(result.data)
 }
 export async function GET(request:Request){return run(request,false)}

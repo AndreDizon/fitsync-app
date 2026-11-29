@@ -1,7 +1,8 @@
 'use client'
+
+import { useGymRequest } from './gym-request-context'
 import { useEffect, useRef, useState } from 'react'
 import { Receipt, Wallet } from 'lucide-react'
-import { gymRequest } from '@/lib/gym-groups'
 import {
   AdminModal,
   AdminSectionCard,
@@ -21,6 +22,8 @@ import {
 } from '@/lib/gym-income'
 
 export function GymAdminPayments({ data, locked, run }: AdminPageProps) {
+ const gymRequest=useGymRequest()
+
   const [payment, setPayment] = useState(false),
     [currency, setCurrency] = useState('all'),
     [status, setStatus] = useState('all'),
