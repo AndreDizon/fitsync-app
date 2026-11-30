@@ -18,6 +18,7 @@ import { preparePhoto } from '@/lib/progress'
 import { GymGroups, GymGroupsCard } from './gym-groups'
 import '@/app/social.css'
 import '@/app/social-content.css'
+import '@/app/social-editorial.css'
 
 type Kind='forum'|'people'|'gym'
 type Post={id:string;user_id:string;kind:Kind;author:string;body:string;role:string;name:string;location:string;rating:number|null;image_path:string|null;imageUrl?:string;created_at:string;expires_at:string;hearts:number;hearted:boolean;commentsCount:number}
@@ -45,10 +46,11 @@ export function SocialWorkspace({initialSection,initialPostId,initialGymTab,init
  useEffect(()=>{if(previousOwner.current!==owner){setActive(null);previousOwner.current=owner}},[owner])
  function viewSection(kind:Kind|'gyms'){lastSection.current=kind;setActive(kind);requestAnimationFrame(()=>{root.current?.scrollIntoView({block:'start',behavior:'instant'});root.current?.querySelector<HTMLElement>('.sc-heading h2,#gym-workspace-title')?.focus({preventScroll:true})})}
  function back(){setActive(null);requestAnimationFrame(()=>{const button=root.current?.querySelector<HTMLElement>('[data-view-section="'+lastSection.current+'"]');button?.focus({preventScroll:true});button?.scrollIntoView({block:'center',behavior:'instant'})})}
- return <div ref={root} className="sc-body-root">{active==='gyms'?<GymGroups key={owner||'local'} onBack={back} initialTab={initialGymTab} expectedGymId={initialGymId}/>:active?<SocialSection key={active} kind={active} initialPostId={initialPostId} onBack={back}/>:<section className="sc-workspace sc-overview" aria-label="Community overview">
-  <header className="sc-overview-heading sync-status-heading"><div><ContentTitleLabel>Your community & shared progress</ContentTitleLabel><h2>Explore your community</h2><p>Share a little, find your people, and learn at your own pace.</p></div><SyncStatus key={owner||'local'} label="Community information" infoOnly signedIn={!!owner} message="The forum and introductions show illustrative example posts. Open either section for real community activity. Learn & improve links to educational articles from independent sources. Gym groups let signed-in members create or join a community and manage team roles."/></header>
-  {sections.map(({id,title,description,Icon})=><section className={'sc-overview-section sc-overview-'+id+' sc-designed-overview'} key={id} aria-labelledby={'sc-overview-title-'+id}>
-   <header className="fitsync-card-heading"><CommunityArt kind={id}/><Icon size={22}/><div><h3 id={'sc-overview-title-'+id}>{title}</h3><p>{description}</p></div><button data-view-section={id} onClick={()=>viewSection(id)}>{id==='forum'?'Explore forum':'Find your people'}<ArrowRight size={17}/></button></header>
+ return <div ref={root} className="sc-body-root">{active==='gyms'?<GymGroups key={owner||'local'} onBack={back} initialTab={initialGymTab} expectedGymId={initialGymId}/>:active?<SocialSection key={active} kind={active} initialPostId={initialPostId} onBack={back}/>:<section className="sc-workspace sc-overview sc-editorial-overview" aria-label="Community overview">
+  <header className="sc-overview-heading sync-status-heading"><div><h2>Explore your community</h2><p>Conversations, training connections and gym communities. Find the support that fits your routine.</p></div><SyncStatus key={owner||'local'} label="Community information" infoOnly signedIn={!!owner} message="The forum and introductions show illustrative example posts. Open either section for real community activity. Gym groups let signed-in members create or join multiple communities, with separate roles, visits and membership records in each gym."/></header>
+  <nav className="sc-editorial-index" aria-label="Explore community sections"><a href="#sc-community-forum">Open forum<ArrowRight size={15}/></a><a href="#sc-community-people">Coaches & buddies<ArrowRight size={15}/></a><a href="#sc-community-gyms">Gym communities<ArrowRight size={15}/></a></nav>
+  {sections.map(({id,title,description})=><section id={'sc-community-'+id} className={'sc-overview-section sc-overview-'+id+' sc-designed-overview'} key={id} aria-labelledby={'sc-overview-title-'+id}>
+   <header className="sc-editorial-section-heading"><div><h3 id={'sc-overview-title-'+id}>{title}</h3><p>{description}</p></div><button data-view-section={id} onClick={()=>viewSection(id)}>{id==='forum'?'Explore forum':'Find your people'}<ArrowRight size={17}/></button></header>
    <CommunityExamples kind={id}/>
    <p className="sc-overview-note">{id==='people'?'One active introduction per user. Editable anytime.':'Up to 2 new posts per day.'} Posts clear every 3 months.</p>
   </section>)}
