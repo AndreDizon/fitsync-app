@@ -237,3 +237,6 @@
 .exercise-page-numbers button { padding: 8px 12px; }
 .exercise-page-numbers button[aria-current="page"] { background: #ffdf36; border-color: #d4b92e; font-weight: 700; }
 @media (max-width: 480px) { .exercise-pagination { gap: 8px; font-size: 11px; } .exercise-page-numbers { width: 100%; justify-content: center; order: 2; } .exercise-pagination button { padding: 8px 11px; } }
+.exercise-filter-studio .exercise-purpose-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px;overflow:visible;padding-bottom:0}
+.exercise-filter-studio .exercise-purpose-filters button{min-width:0;white-space:normal;line-height:1.4;padding:8px;min-height:48px}
+@media(max-width:400px){.exercise-filter-studio .exercise-purpose-filters button{font-size:11px;gap:5px;padding:8px 5px}}

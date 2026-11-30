@@ -1,3 +1,6 @@
+import { warmupExercises } from './workout-warmup'
+
+const warmupIds = new Set<string>(warmupExercises.map(exercise => exercise.id))
 export type ExerciseSearchRecord = {
   id: string; name: string; category: string; target: string; target_muscle: string;
   equipment: string; group: string; difficulty: string; movementPattern: string;
@@ -25,9 +28,14 @@ export function queryExercises<T extends ExerciseSearchRecord>(exercises: T[], p
   const query = (params.get('q') || '').trim().slice(0, 200)
   const terms = tokens(query)
   const selections = Object.fromEntries(filterKeys.map(key => [key, [...new Set(params.getAll(key).flatMap(value => value.split(',')).map(value => value.trim().toLowerCase()).filter(Boolean))]]))
+  const preparation = ['warmup','stretching'].includes(params.get('preparation') || '') ? params.get('preparation')! : ''
+  const purposeMatches = (item: T) => !preparation || (preparation === 'warmup' ? warmupIds.has(item.id) : item.category === 'stretching')
   const matches = (item: T, except?: string) =>
     terms.every(term => searchable.get(item.id)!.includes(term)) &&
+    (except === 'preparation' || purposeMatches(item)) &&
     filterKeys.every(key => key === except || !selections[key].length || selections[key].includes(item[key].toLowerCase()))
+  const purposeCandidates = exercises.filter(item => matches(item,'preparation'))
+  const preparationCounts = { all: purposeCandidates.length, warmup: purposeCandidates.filter(item => warmupIds.has(item.id)).length, stretching: purposeCandidates.filter(item => item.category === 'stretching').length }
   // Counts ignore the facet's own selection, while respecting search and all
   // other facets. Selected options remain visible even when their count is zero.
   const facetCounts = Object.fromEntries(filterKeys.map(key => [key, Object.fromEntries(
@@ -49,5 +57,5 @@ export function queryExercises<T extends ExerciseSearchRecord>(exercises: T[], p
   const pageSize = integer(params.get('pageSize'), 24, 100)
   const totalPages = Math.ceil(filtered.length / pageSize)
   const page = Math.min(integer(params.get('page'), 1, 10000), Math.max(1, totalPages))
-  return { data: filtered.slice((page - 1) * pageSize, page * pageSize), total: filtered.length, catalogTotal: exercises.length, page, pageSize, totalPages, sort, facets, facetCounts }
+  return { data: filtered.slice((page - 1) * pageSize, page * pageSize), total: filtered.length, catalogTotal: exercises.length, page, pageSize, totalPages, sort, facets, facetCounts, preparationCounts }
 }

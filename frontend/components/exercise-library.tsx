@@ -1,6 +1,5 @@
 'use client'
 
-import { WorkoutWarmup } from './workout-warmup'
 
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Dumbbell, Search, SlidersHorizontal, X, Check, ChevronDown } from 'lucide-react'
@@ -14,11 +13,12 @@ import { exerciseTechnique, techniqueSources } from '@/lib/exercise-technique'
 import { exerciseScenario } from '@/lib/exercise-scenario'
 import { exercisePracticeNotes, preparationSource } from '@/lib/exercise-practice-notes'
 import { usePlanningProfile } from '@/lib/planning-profile'
-import { loadExerciseCatalog, seedExerciseById, type SeedExercise } from '@/lib/exercise-offline'
+import { loadExerciseCatalog, type SeedExercise } from '@/lib/exercise-offline'
 
 type Exercise = SeedExercise
 type FilterKey = 'category' | 'target_muscle' | 'difficulty' | 'movementPattern'
 type Catalog = {
+  preparationCounts?: { all:number; warmup:number; stretching:number };
   data: Exercise[]; total: number; catalogTotal: number; page: number; totalPages: number;
   facets: Record<FilterKey | 'equipment' | 'group', string[]>;
   facetCounts: Record<FilterKey | 'equipment' | 'group', Record<string, number>>;
@@ -107,6 +107,7 @@ export function ExerciseLibrary() {
   const [filters, setFilters] = useState<Record<FilterKey, string>>(emptyFilters)
   const [equipment, setEquipment] = useState<string[]>([])
   const [group, setGroup] = useState('')
+  const [preparation, setPreparation] = useState('')
   const [sort, setSort] = useState('relevance')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Catalog | null>(null)
@@ -126,7 +127,7 @@ export function ExerciseLibrary() {
   useEffect(() => { const timeout = setTimeout(() => { if (query.trim() !== search) { setSearch(query.trim()); setPage(1) } }, 250); return () => clearTimeout(timeout) }, [query, search])
   useEffect(() => {
     const controller = new AbortController()
-    const params = new URLSearchParams({ q: search, page: String(page), pageSize: '24', group, sort, ...filters })
+    const params = new URLSearchParams({ q: search, page: String(page), pageSize: '24', group, preparation, sort, ...filters })
     equipment.forEach(value => params.append('equipment', value))
     setLoading(true); setError('')
     loadExerciseCatalog(params, controller.signal).then(result => {
@@ -134,8 +135,8 @@ export function ExerciseLibrary() {
       if (!controller.signal.aborted) setData(result)
     }).catch(err => { if (!controller.signal.aborted) setError(err.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [search, filters, equipment, group, sort, page, retry])
-  const reset = () => { setQuery(''); setSearch(''); setFilters(emptyFilters); setEquipment([]); setGroup(''); setSort('relevance'); setPage(1) }
+  }, [search, filters, equipment, group, preparation, sort, page, retry])
+  const reset = () => { setQuery(''); setSearch(''); setFilters(emptyFilters); setEquipment([]); setGroup(''); setPreparation(''); setSort('relevance'); setPage(1) }
   const clearSearch = () => { setQuery(''); setSearch(''); setPage(1) }
   const setFilter = (key: FilterKey, value: string) => { setFilters(previous => ({ ...previous, [key]: value })); setPage(1) }
   const toggleEquipment = (value: string) => { setEquipment(previous => previous.includes(value) ? previous.filter(item => item !== value) : [...previous, value]); setPage(1) }
@@ -143,14 +144,13 @@ export function ExerciseLibrary() {
   const close = () => setSelected(null)
   const changePage = (next: number) => { setPage(next); results.current?.scrollIntoView({ block: 'start', behavior: 'instant' }) }
   const advancedCount = Object.values(filters).filter(Boolean).length
-  const count = advancedCount + equipment.length + Number(!!group) + Number(!!query.trim())
+  const count = advancedCount + equipment.length + Number(!!group) + Number(!!preparation) + Number(!!query.trim())
   const pending = loading || query.trim() !== search
   const equipmentOptions = data?.facets.equipment ?? []
   const allGroupCount = Object.values(data?.facetCounts.group ?? {}).reduce((sum, number) => sum + number, 0)
   return <div className="page library-page exercise-library-page">
     <header className="plan-tab-page-heading exercise-library-heading sync-status-heading"><div><p className="eyebrow">YOUR LIBRARY</p><h2>Browse exercises & workout articles</h2><p>Explore 100 exercises by focus and equipment, plus articles on training, nutrition and recovery.</p></div><OfflineLibraryStatus compact /></header>
     <LearningArticles/>
-    <WorkoutWarmup onView={id => { const exercise = seedExerciseById(id); if (exercise) setSelected(exercise) }} />
     <HealthReference title="Use the workout library with confidence" sources={['activity', 'strength']}>
       <p>Explore by body area, equipment and movement pattern. Open an exercise for technique steps, an editable starting target and practical progression guidance.</p>
       <p>A balanced routine needs more than one body area. A focus filter helps you browse; it does not mean that one exercise guarantees a particular body change. Record sets, repetitions and resistance in My Plan to track performance.</p>
@@ -161,6 +161,8 @@ export function ExerciseLibrary() {
         <div className="exercise-search-field"><Search size={20} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Try bench press, DB row, or abs…" aria-label="Search exercises" autoComplete="off" spellCheck={false} />{query && <button onClick={clearSearch} aria-label="Clear exercise search"><X size={17} /></button>}</div>
         <label className="exercise-sort"><span>Sort</span><select value={sort} aria-label="Sort exercises" onChange={event => { setSort(event.target.value); setPage(1) }}><option value="relevance">Best match</option><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option><option value="beginner">Beginner first</option></select></label>
       </div>
+      <div className="exercise-focus-heading"><span>Exercise purpose</span><span>Browse workouts or preparation</span></div>
+      <div className="exercise-focus-filters exercise-purpose-filters" role="group" aria-label="Exercise purpose">{[{value:'',label:'All exercises',count:data?.preparationCounts?.all},{value:'warmup',label:'Warm-up',count:data?.preparationCounts?.warmup},{value:'stretching',label:'Stretching',count:data?.preparationCounts?.stretching}].map(item=><button type="button" key={item.value} aria-pressed={preparation===item.value} onClick={()=>{setPreparation(item.value);setPage(1)}}>{item.label}{item.count!==undefined&&<span>{item.count}</span>}</button>)}</div>
       <div className="exercise-focus-heading"><span>Focus area</span><span>Choose an area to explore</span></div>
       <div className="exercise-focus-filters" role="group" aria-label="Exercise focus"><button aria-pressed={!group} onClick={() => { setGroup(''); setPage(1) }}>All <span>{data ? allGroupCount : 100}</span></button>{Object.entries(data?.source.groups ?? {}).map(([name]) => {
         const available = data?.facetCounts.group[name] ?? 0
@@ -176,6 +178,7 @@ export function ExerciseLibrary() {
       </details>
       {count > 0 && <div className="exercise-active-filters" aria-label="Active exercise filters"><span className="exercise-active-label">Active {count}</span>
         {query.trim() && <button onClick={clearSearch} aria-label="Remove search filter">“{query.trim()}” <X size={12} /></button>}
+        {preparation && <button onClick={()=>{setPreparation('');setPage(1)}} aria-label="Remove exercise purpose filter">{preparation==='warmup'?'Warm-up':'Stretching'}<X size={12}/></button>}
         {group && <button onClick={() => { setGroup(''); setPage(1) }} aria-label={`Remove ${group} filter`}>{group}<X size={12} /></button>}
         {equipment.map(value => <button key={value} onClick={() => toggleEquipment(value)} aria-label={`Remove ${value} filter`}>{displayLabel(value)}<X size={12} /></button>)}
         {(Object.keys(filterLabels) as FilterKey[]).filter(key => filters[key]).map(key => <button key={key} onClick={() => setFilter(key, '')} aria-label={`Remove ${filterLabels[key].toLowerCase()} filter`}>{displayLabel(filters[key])}<X size={12} /></button>)}
