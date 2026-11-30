@@ -1,0 +1,14 @@
+{
+  "purpose": "Illustrative card backgrounds, independent of the linked article publishers. Images cropped and encoded as WebP for local hosting.",
+  "provider": "Unsplash",
+  "license": "https://unsplash.com/license",
+  "retrieved": "2026-11-30",
+  "photos": {
+    "movement.webp": "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8",
+    "nutrition.webp": "https://images.unsplash.com/photo-1490645935967-10de6ba17061",
+    "stretching.webp": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b",
+    "strength.webp": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48",
+    "sleep.webp": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85",
+    "vegetables.webp": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd"
+  }
+}
