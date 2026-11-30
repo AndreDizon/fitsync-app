@@ -98,3 +98,27 @@
 @media(max-width:1000px){.sc-learning .sc-learning-grid{--article-width:calc((100cqw - 14px)/2)}.sc-learning .sc-learning-article{padding:18px}.sc-learning-footer>a{width:auto}}
 @media(max-width:600px){.sc-learning .sc-learning-grid{--article-width:80cqw;gap:10px;padding-top:18px;padding-bottom:22px}.sc-learning .sc-learning-article{min-height:310px;padding:16px}.sc-learning-article h4{font-size:19px}.sc-learning-footer>a{width:100%}.sc-learning-article>p{margin-bottom:24px}.sc-learning-carousel-controls p{font-size:11px}.sc-learning-carousel-controls p>span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.sc-learning .sc-learning-article{transition:none}}
+
+/* The collection sits directly on the page, like the homepage facts section. */
+.sc-learning{margin:36px 0;border:0;border-radius:0;overflow:visible;background:transparent;color:inherit;box-shadow:none}
+.sc-learning-header{padding:0;margin-bottom:24px;overflow:visible;background:transparent;color:inherit;box-shadow:none;align-items:center;gap:20px}
+.sc-learning-header>div{flex:1;min-width:0}
+.sc-learning-header h3{color:inherit;font-size:32px;line-height:1.2;letter-spacing:-.03em}
+.sc-learning-header p{margin:8px 0 0;color:inherit;font-size:13px;line-height:1.7}
+.sc-learning-header>.sc-learning-clear{flex-basis:auto;width:auto}
+.sc-learning-content{padding:0}
+.sc-learning-filters{padding-bottom:18px;margin-bottom:18px;border-color:#8b91854d}
+.sc-learning-filters label,.sc-learning-count,.sc-learning-carousel-controls,.sc-learning-carousel-controls p>span,.sc-learning-about{color:inherit}
+.sc-learning-count{margin-bottom:0;align-self:center}
+.sc-learning-carousel-controls{margin-bottom:4px}
+.sc-learning-carousel-controls p{font-size:12px}
+.sc-learning-carousel-controls p>span{font-size:11px}
+.sc-learning .sc-learning-grid{padding-top:22px;padding-bottom:28px}
+.sc-learning .sc-learning-article{min-height:380px;border-radius:20px}
+.sc-learning-article h4{font-size:22px;line-height:1.25}
+.sc-learning-article>p{font-size:13px;line-height:1.65}
+.sc-learning-about{padding-top:14px;border-color:#8b91854d}
+.app-shell[data-home-preview-dark='true'] .sc-learning{color:inherit}
+.app-shell[data-home-preview-dark='true'] .sc-learning-header{color:inherit}
+@media(max-width:760px){.sc-learning-header{align-items:flex-start;flex-wrap:wrap;margin-bottom:20px;gap:14px}.sc-learning-header h3{font-size:28px}.sc-learning-content{padding:0}.sc-learning .sc-learning-article{min-height:350px}.sc-learning-article h4{font-size:20px}}
+@media(max-width:400px){.sc-learning-header h3{font-size:26px}.sc-learning-header>.sc-learning-clear{min-height:44px;padding:9px 12px}}
