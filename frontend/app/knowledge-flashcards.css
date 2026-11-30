@@ -45,3 +45,30 @@
 .kf-root ::selection{background:#ffe43b;color:#26342e}
 @media(max-width:550px){.kf-body{padding:16px}.kf-controls{padding-bottom:14px}.kf-controls fieldset{width:100%}.kf-controls fieldset>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.kf-controls button{padding:8px 5px;font-size:11px;min-width:0}.kf-header{padding:20px 16px}.kf-root .kf-options button{min-height:58px;padding:11px}.kf-options+.kf-answer{padding:13px}.kf-progress{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.kf-root .kf-options button,.kf-root progress::-webkit-progress-value{transition:none}}
+
+/* Open editorial practice spread; the question remains the primary task. */
+.kf-root{margin:40px 0 0;padding:28px 0 0;border:0;border-top:1px solid #8b91854d;border-radius:0;overflow:visible;background:transparent;box-shadow:none;color:inherit}
+.kf-header{padding:0;margin:0 0 24px;background:none;box-shadow:none;color:inherit}
+.kf-header h3{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.03em;color:inherit}
+.kf-header p{font-size:13px;line-height:1.65;color:inherit;margin-top:10px}
+.kf-editorial-layout{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr);gap:32px;align-items:start}
+.kf-topic-image{position:relative;isolation:isolate;overflow:hidden;margin:0;min-height:390px;align-self:stretch;background:#273d32;border-radius:16px;color:#fffdf4}
+.kf-topic-image::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#11261c05 20%,#11261ce6)}
+.kf-topic-image img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center}
+.kf-topic-image figcaption{position:absolute;inset:auto 24px 26px}
+.kf-topic-image figcaption>span{display:block;max-width:14ch;font-size:clamp(24px,2.6vw,32px);font-weight:750;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+.kf-topic-image figcaption p{max-width:24ch;margin:12px 0 0;font-size:12px;line-height:1.7;color:#f5f4e7}
+.kf-body{min-width:0;padding:0}
+.kf-controls{padding-bottom:18px;margin-bottom:18px;border-color:#8b91854d}
+.kf-controls legend,.kf-progress,.kf-prompt,.kf-about{color:inherit}
+.kf-card h4{font-size:clamp(20px,2vw,25px);line-height:1.3;color:inherit;margin-bottom:10px}
+.kf-root .kf-options button{min-height:70px;padding:14px;background:#fffefa;border-color:#d9d9ce;box-shadow:none}
+.kf-about{margin-top:22px;padding-top:14px;border-color:#8b91854d}
+.kf-options+.kf-answer{margin-top:20px;padding:18px;background:#f5f0df}
+@media(max-width:900px){.kf-editorial-layout{grid-template-columns:minmax(0,.65fr) minmax(0,1.5fr);gap:24px}.kf-options{grid-template-columns:1fr}.kf-topic-image figcaption{left:18px;right:18px}}
+@media(max-width:600px){.kf-root{margin-top:30px;padding-top:24px}.kf-header{margin-bottom:20px;padding:0}.kf-editorial-layout{grid-template-columns:1fr;gap:22px}.kf-topic-image{min-height:150px;height:150px}.kf-topic-image img{object-position:center 48%}.kf-topic-image figcaption{inset:auto 18px 18px}.kf-topic-image figcaption>span{font-size:25px;max-width:none}.kf-topic-image figcaption p{margin-top:6px;max-width:none}.kf-body{padding:0}.kf-root .kf-options button{min-height:58px;padding:12px}.kf-controls fieldset>div{width:100%}.kf-card h4{font-size:21px}}
+
+/* The source note sits below both columns, so it never stretches the photo. */
+.kf-topic-image{align-self:start;min-height:0;height:clamp(320px,34vw,420px)}
+.kf-root>.kf-about{width:100%;margin-top:22px;padding-top:14px}
+@media(max-width:600px){.kf-topic-image{height:150px}.kf-root>.kf-about{margin-top:20px}}

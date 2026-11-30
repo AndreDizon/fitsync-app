@@ -1,4 +1,4 @@
-import { Heart, MessageCircle, MapPin, Clock3 } from 'lucide-react'
+import { Heart, MessageCircle, MapPin, Clock3, Check, Dumbbell, Footprints, Activity } from 'lucide-react'
 
 const examples = {
   forum: [
@@ -18,7 +18,10 @@ export function CommunityExamples({ kind }: { kind: 'forum' | 'people' }) {
     <div className="sc-examples-label"><span>Community preview</span><small>Example posts · Fictional profiles</small></div>
     <div className="sc-examples-grid">
       {examples[kind].map(({ name, avatar, topic, title, body, detail, Icon }, index) => <article className="sc-example-post" key={name}>
+        {kind === 'people' && <div className="sc-profile-art" aria-hidden="true"><svg viewBox="0 0 240 150" fill="none"><g stroke="currentColor" strokeWidth="1"><path d="M260 40h-64c-46 0-49 55-95 55H-10M260 54h-60c-46 0-49 55-95 55H-10M260 68h-56c-46 0-49 55-95 55H-10"/></g></svg>{index === 0 ? <Dumbbell size={52}/> : index === 1 ? <Footprints size={52}/> : <Activity size={52}/>}</div>}
+        {kind === 'forum' && index === 0 && <svg className="sc-example-sweep" viewBox="0 0 600 260" fill="none" aria-hidden="true"><g stroke="currentColor" strokeWidth="1.2"><path d="M620 56H456c-82 0-103 104-185 104H-20"/><path d="M620 80H466c-82 0-103 104-185 104H-20"/><path d="M620 104H476c-82 0-103 104-185 104H-20"/></g></svg>}
         <div className="sc-example-person"><span className={'sc-example-avatar sc-example-avatar-' + avatar} aria-hidden="true"/><div><strong>{name}</strong><span>{topic}</span></div></div>
+        {kind === 'forum' && index === 0 && <div className="sc-example-wins" aria-hidden="true"><Check size={16}/><Check size={16}/><Check size={16}/></div>}
         <h4>{title}</h4>
         <p>{body}</p>
         <div className="sc-example-bottom"><div className="sc-example-detail"><Icon size={15} aria-hidden="true"/><span>{detail}</span></div>{kind === 'forum' && index === 0 && <img className="sc-example-art" src="/mascot/optimized/fox-social-phone-480.webp" alt="" aria-hidden="true" width={160} height={160} loading="lazy" decoding="async"/>}</div>

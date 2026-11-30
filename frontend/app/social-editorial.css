@@ -85,3 +85,45 @@
 @media(hover:hover){.sc-editorial-overview .sc-editorial-section-heading>button:hover>svg{transform:translateX(3px)}.sc-editorial-overview .sc-editorial-section-heading>button>svg{transition:transform .18s ease-out}}
 @media(max-width:760px){.sc-editorial-overview .sc-editorial-section-heading h3{gap:9px}.sc-editorial-overview .sc-editorial-section-heading h3>svg{width:21px;height:21px}.sc-editorial-overview .sc-overview-forum .sc-example-post:first-child{padding:24px}.sc-editorial-overview .sc-overview-forum .sc-example-post:first-child h4{font-size:28px}.sc-example-art{width:125px;height:125px}.sc-editorial-overview .sc-overview-people .sc-examples-grid{padding:0;gap:0}.sc-editorial-overview .sc-overview-people .sc-example-post,.sc-editorial-overview .sc-overview-people .sc-example-post+ .sc-example-post{padding:22px;border-left:0;border-top:0}.sc-editorial-overview .sc-gym-preview{padding:24px}.sc-editorial-overview .sc-gym-preview .sc-example-post h4{font-size:22px}.sc-editorial-overview .sc-examples-label{align-items:center}}
 @media(prefers-reduced-motion:reduce){.sc-editorial-overview .sc-editorial-section-heading>button>svg{transition:none}}
+
+/* Community shortcuts follow the Progress section's raised navigation controls. */
+.sc-editorial-overview .sc-overview-heading{margin-bottom:18px;gap:20px}
+.sc-editorial-overview .sc-overview-heading h2{margin-bottom:16px;line-height:1.2;letter-spacing:-.025em}
+.sc-editorial-overview .sc-overview-heading p:last-child{font-size:15px;line-height:1.65;max-width:75ch}
+.sc-editorial-index{gap:10px;margin:24px 0 34px;border:0}
+.sc-editorial-index a{justify-content:center;gap:9px;min-height:48px;padding:10px 17px;border:1px solid #ddd8c8;border-top-color:#eeeadf;border-radius:14px;background:linear-gradient(160deg,#fffefb,#fffdf6 65%,#f4f1e8);color:#292c28;font-size:14px;font-weight:700;box-shadow:inset 0 2px 3px #fff,inset 0 -3px 5px #796a3820,0 3px 5px #473f2512,0 6px 12px #473f2508;transition:transform .15s ease,box-shadow .15s ease}
+.sc-editorial-index a>svg{flex:none;color:#3761be}
+.sc-editorial-index a:nth-child(2)>svg{color:#895375}
+.sc-editorial-index a:nth-child(3)>svg{color:#38714e}
+.sc-editorial-index a:hover{text-decoration:none;transform:translateY(-1px)}
+.sc-editorial-index a:active{transform:translateY(1px)}
+@media(max-width:760px){.sc-editorial-index{margin-top:20px;margin-bottom:28px;gap:10px}.sc-editorial-index a{padding:10px 13px;font-size:13px}.sc-editorial-overview .sc-overview-heading h2{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.sc-editorial-index a{transition:none}.sc-editorial-index a:hover,.sc-editorial-index a:active{transform:none}}
+
+/* A quiet celebration of three sessions, with texture around the mascot. */
+.sc-editorial-overview .sc-overview-forum .sc-example-post:first-child{background:radial-gradient(ellipse at 87% 84%,#608faa66,transparent 47%),linear-gradient(135deg,#34596f,#203746)}
+.sc-editorial-overview .sc-overview-forum .sc-example-post:first-child::before{content:"";position:absolute;inset:38% 0 0 28%;z-index:0;pointer-events:none;background-image:radial-gradient(circle,#c6e3ea55 1px,transparent 1.5px);background-size:17px 17px;mask-image:radial-gradient(ellipse at 88% 80%,#000,transparent 72%)}
+.sc-editorial-overview .sc-overview-forum .sc-example-post:first-child>.sc-example-sweep{position:absolute;z-index:0;pointer-events:none;right:-35px;bottom:-18px;width:100%;height:240px;color:#b6d6df30;mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.sc-editorial-overview .sc-overview-forum .sc-example-post:first-child>:not(.sc-example-sweep){position:relative;z-index:1}
+.sc-editorial-overview .sc-example-wins{display:flex;align-items:center;gap:7px;margin:-8px 0 10px;color:#ffe43b}
+.sc-editorial-overview .sc-example-wins svg{stroke-width:2.5}
+@media(max-width:760px){.sc-editorial-overview .sc-example-wins{margin:-4px 0 10px}.sc-editorial-overview .sc-overview-forum .sc-example-post:first-child>.sc-example-sweep{height:190px}}
+
+/* Introduction profiles: individual field notes within one shared spread. */
+.sc-editorial-overview .sc-overview-people .sc-examples-grid{gap:14px;overflow:visible;border-radius:0}
+.sc-editorial-overview .sc-overview-people .sc-example-post,.sc-editorial-overview .sc-overview-people .sc-example-post+ .sc-example-post{position:relative;isolation:isolate;overflow:hidden;padding:26px;border:1px solid #a77c4426;border-radius:16px;background:linear-gradient(150deg,#fff5e7,#f8e6cf);color:#654329}
+.sc-editorial-overview .sc-overview-people .sc-example-post:nth-child(2){background:linear-gradient(150deg,#f7f0fa,#e8ddef);border-color:#8b66942b;color:#533e65}
+.sc-editorial-overview .sc-overview-people .sc-example-post:nth-child(3){background:linear-gradient(150deg,#f0f7fc,#dce9f1);border-color:#6086a12b;color:#304e65}
+.sc-editorial-overview .sc-overview-people .sc-example-person{margin-bottom:24px;gap:13px}
+.sc-editorial-overview .sc-overview-people .sc-example-person strong{font-size:14px}
+.sc-editorial-overview .sc-overview-people .sc-example-person>div>span{margin-top:5px;padding:4px 8px;background:#ffffffb3;font-size:11px}
+.sc-editorial-overview .sc-overview-people .sc-example-post h4{font-size:24px;line-height:1.25;letter-spacing:-.025em;margin-bottom:14px}
+.sc-editorial-overview .sc-overview-people .sc-example-post>p{margin-bottom:32px;line-height:1.75}
+.sc-editorial-overview .sc-overview-people .sc-example-bottom{position:relative;z-index:1;border-top:1px solid #9e805b33;padding-top:18px;min-height:44px}
+.sc-editorial-overview .sc-overview-people .sc-example-detail{font-size:11px;font-weight:600;gap:8px}
+.sc-editorial-overview .sc-profile-art{position:absolute;z-index:-1;right:-10px;bottom:0;width:180px;height:130px;color:inherit;opacity:.13;pointer-events:none}
+.sc-profile-art>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+.sc-profile-art>svg:last-child{position:absolute;right:27px;bottom:36px;transform:rotate(-16deg);stroke-width:1.2}
+.sc-editorial-overview .sc-overview-people .sc-example-post:nth-child(2) .sc-profile-art>svg:last-child{transform:rotate(15deg)}
+.sc-editorial-overview .sc-overview-people .sc-example-post::after{content:"";position:absolute;pointer-events:none;z-index:-1;right:0;top:0;width:100px;height:80px;background-image:radial-gradient(circle,currentColor .8px,transparent 1px);background-size:12px 12px;opacity:.12;mask-image:linear-gradient(225deg,#000,transparent 75%)}
+@media(max-width:760px){.sc-editorial-overview .sc-overview-people .sc-examples-grid{gap:14px}.sc-editorial-overview .sc-overview-people .sc-example-post,.sc-editorial-overview .sc-overview-people .sc-example-post+ .sc-example-post{padding:22px;border:1px solid #a77c4426}.sc-editorial-overview .sc-overview-people .sc-example-person{margin-bottom:20px}.sc-editorial-overview .sc-overview-people .sc-example-post h4{font-size:23px}.sc-editorial-overview .sc-overview-people .sc-example-post>p{margin-bottom:24px}}

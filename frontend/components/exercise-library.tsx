@@ -153,11 +153,7 @@ export function ExerciseLibrary() {
     <header className="plan-tab-page-heading exercise-library-heading sync-status-heading"><div><p className="eyebrow">YOUR LIBRARY</p><h2>Browse exercises & workout articles</h2><p>Explore 100 exercises by focus and equipment, plus articles on training, nutrition and recovery.</p></div><OfflineLibraryStatus compact /></header>
     <LearningArticles/>
     <LibraryCatalogSection label="Exercise catalog">
-    <HealthReference title="Use the workout library with confidence" sources={['activity', 'strength']}>
-      <p>Explore by body area, equipment and movement pattern. Open an exercise for technique steps, an editable starting target and practical progression guidance.</p>
-      <p>A balanced routine needs more than one body area. A focus filter helps you browse; it does not mean that one exercise guarantees a particular body change. Record sets, repetitions and resistance in My Plan to track performance.</p>
-      <p>Demonstrations are from the credited media library. FitSync writes the instructions and planning estimates; reference links are educational, not a certification of this catalog.</p>
-    </HealthReference>
+
     <section className="exercise-filter-studio" aria-label="Find exercises">
       <div className="exercise-search-row">
         <div className="exercise-search-field"><Search size={20} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Try bench press, DB row, or abs…" aria-label="Search exercises" autoComplete="off" spellCheck={false} />{query && <button onClick={clearSearch} aria-label="Clear exercise search"><X size={17} /></button>}</div>
@@ -197,6 +193,13 @@ export function ExerciseLibrary() {
     </>}
     <p className="exercise-source-credit">100 exercises curated for FitSync · Demonstrations from <a href="https://github.com/JahelCuadrado/ExerciseGymGifsDB" target="_blank" rel="noreferrer">JahelCuadrado / ExerciseGymGifsDB</a></p>
     </LibraryCatalogSection>
+    <div className="library-catalog-guidance">
+    <HealthReference title="Use the workout library with confidence" sources={['activity', 'strength']}>
+      <p>Explore by body area, equipment and movement pattern. Open an exercise for technique steps, an editable starting target and practical progression guidance.</p>
+      <p>A balanced routine needs more than one body area. A focus filter helps you browse; it does not mean that one exercise guarantees a particular body change. Record sets, repetitions and resistance in My Plan to track performance.</p>
+      <p>Demonstrations are from the credited media library. FitSync writes the instructions and planning estimates; reference links are educational, not a certification of this catalog.</p>
+    </HealthReference>
+    </div>
     {selected && <ExerciseDetails key={selected.id} exercise={selected} onClose={close} />}
   </div>
 }

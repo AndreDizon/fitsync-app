@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useRef, useState } from 'react'
-import { ArrowRight, BookOpen, Check, ExternalLink, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, Check, ExternalLink, RotateCcw, X } from 'lucide-react'
 import { knowledgeDecks, knowledgeLevels, type KnowledgeLevel, type KnowledgeTopic } from '../lib/knowledge-flashcards'
 import '@/app/knowledge-flashcards.css'
 
@@ -32,7 +32,9 @@ function QuizDeck({ topic }: { topic: KnowledgeTopic }) {
     questionRef.current?.focus()
   }
   return <section className="kf-root" aria-labelledby={titleId}>
-    <header className="kf-header"><span className="kf-icon"><BookOpen size={22} aria-hidden="true" /></span><div><h3 id={titleId}>Put your knowledge to work</h3><p>{topic} quiz · 15 questions across three difficulty levels.</p></div></header>
+    <header className="kf-header"><div><h3 id={titleId}>Put your knowledge to work</h3><p>{topic} quiz · 15 questions across three difficulty levels.</p></div></header>
+    <div className="kf-editorial-layout">
+    <figure className="kf-topic-image"><img src={topic === 'Workout' ? '/article-photos/movement.webp' : '/article-photos/nutrition.webp'} alt={topic === 'Workout' ? 'A runner outdoors on a tree-lined path' : 'A variety of foods arranged for a meal'} width={600} height={800} loading="lazy"/><figcaption><span>{topic === 'Workout' ? 'Move with confidence.' : 'Make informed food choices.'}</span><p>Everyday situations. Practical answers.</p></figcaption></figure>
     <div className="kf-body">
       <div className="kf-controls"><fieldset><legend>Difficulty</legend><div>{knowledgeLevels.map(value => <button key={value} aria-pressed={level === value} onClick={() => { setLevel(value); reset() }}>{value}</button>)}</div></fieldset></div>
       <div className="kf-progress"><span>{topic} · {level}</span><span aria-live="polite">{done ? 'Quiz complete' : `Question ${index + 1} of ${deck.length}`}</span></div>
@@ -49,7 +51,9 @@ function QuizDeck({ topic }: { topic: KnowledgeTopic }) {
           {answered && <div className="kf-answer" role="status"><strong>{selected === current.correctIndex ? 'Correct!' : 'Not quite.'}</strong><p>{current.explanation}</p><div className="kf-feedback-footer"><a href={current.source} target="_blank" rel="noopener noreferrer">Read the {current.sourceName} source <ExternalLink size={14} aria-hidden="true" /><span className="kf-sr-only"> (opens in a new tab)</span></a><div className="kf-actions"><button className="kf-primary" onClick={advance}>{index === deck.length - 1 ? 'See results' : 'Next question'}<ArrowRight size={17} /></button></div></div></div>}
         </>}
       </div>
-      <details className="kf-about"><summary>About this quiz</summary><p>Use the page’s Workout/Nutrition toggle to change topic. Each difficulty has five questions. Changing topic or difficulty starts a new quiz. Questions cover everyday choices; label examples use U.S. labels. This is general education, not personal medical advice.</p></details>
+
     </div>
+    </div>
+      <details className="kf-about"><summary>About this quiz</summary><p>Use the page’s Workout/Nutrition toggle to change topic. Each difficulty has five questions. Changing topic or difficulty starts a new quiz. Questions cover everyday choices; label examples use U.S. labels. This is general education, not personal medical advice.</p></details>
   </section>
 }

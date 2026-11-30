@@ -1,6 +1,6 @@
 /* Homepage-style band: full canvas color, existing catalog alignment. */
-.library-catalog-band{position:relative;isolation:isolate;min-width:0;margin:36px 0 0;padding:40px 0 36px;color:#302f27}
-.library-catalog-band::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 calc(-1 * var(--catalog-right,0px)) 0 calc(-1 * var(--catalog-left,0px));border-radius:72px 0 72px 0;background-color:#ffe994;background-image:linear-gradient(#ac7d180b 1px,transparent 1px),linear-gradient(90deg,#ac7d180b 1px,transparent 1px),linear-gradient(115deg,#ffe47b,#fff1a8 56%,#f5bb83);background-size:48px 48px,48px 48px,100% 100%}
+.library-catalog-band{--catalog-join:36px;position:relative;isolation:isolate;min-width:0;margin:36px 0 var(--catalog-join);padding:24px 0 36px;color:#302f27}
+.library-catalog-band::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 calc(-1 * var(--catalog-right,0px)) 0 calc(-1 * var(--catalog-left,0px));top:calc(-1 * var(--catalog-join));bottom:calc(-1 * var(--catalog-join));border-radius:0;clip-path:shape(from 0 calc(2 * var(--catalog-join)),curve to var(--catalog-join) var(--catalog-join) with 0 var(--catalog-join),line to calc(100% - var(--catalog-join)) var(--catalog-join),curve to 100% 0 with 100% var(--catalog-join),line to 100% calc(100% - 2 * var(--catalog-join)),curve to calc(100% - var(--catalog-join)) calc(100% - var(--catalog-join)) with 100% calc(100% - var(--catalog-join)),line to var(--catalog-join) calc(100% - var(--catalog-join)),curve to 0 100% with 0 calc(100% - var(--catalog-join)),close);background-color:#ffe994;background-image:linear-gradient(#ac7d180b 1px,transparent 1px),linear-gradient(90deg,#ac7d180b 1px,transparent 1px),linear-gradient(115deg,#ffe47b,#fff1a8 56%,#f5bb83);background-size:48px 48px,48px 48px,100% 100%}
 .library-catalog-band>.health-reference{margin-top:0;margin-bottom:24px}
 .library-catalog-band :is(.exercise-results-heading,.food-results-heading,.exercise-source-credit,.food-library-credit){color:#57472c}
 .library-catalog-band :is(.exercise-source-credit,.food-library-credit) a{color:#514129;text-underline-offset:3px}
@@ -9,4 +9,8 @@
 .app-shell[data-home-preview-dark='true'] .library-catalog-band :is(.exercise-results-heading,.food-results-heading,.exercise-source-credit,.food-library-credit,.exercise-pagination>span,.food-pagination>span){color:#57472c}
 /* Override the global white-ink rule only on this painted yellow surface. */
 .app-shell[data-home-preview-dark='true'] .library-catalog-band :is(.exercise-results-heading,.food-results-heading,.exercise-pagination>span,.food-pagination>span),.app-shell[data-home-preview-dark='true'] .library-catalog-band :is(.exercise-results-heading,.food-results-heading) :is(p,span,strong){color:#57472c!important}
-@media(max-width:760px){.library-catalog-band{margin-top:28px;padding:28px 0 30px}.library-catalog-band::before{border-radius:36px 0 36px 0;background-size:32px 32px,32px 32px,100% 100%}}
+@media(max-width:760px){.library-catalog-band{--catalog-join:24px;margin-top:28px;padding:20px 0 30px}.library-catalog-band::before{background-size:32px 32px,32px 32px,100% 100%}}
+
+/* Guidance follows the catalog on the plain page surface. */
+.library-catalog-guidance{position:relative;min-width:0;padding:12px 0 4px;margin:0 0 24px}
+.library-catalog-guidance>.health-reference{margin:0}
