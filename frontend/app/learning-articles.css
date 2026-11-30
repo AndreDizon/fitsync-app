@@ -122,3 +122,10 @@
 .app-shell[data-home-preview-dark='true'] .sc-learning-header{color:inherit}
 @media(max-width:760px){.sc-learning-header{align-items:flex-start;flex-wrap:wrap;margin-bottom:20px;gap:14px}.sc-learning-header h3{font-size:28px}.sc-learning-content{padding:0}.sc-learning .sc-learning-article{min-height:350px}.sc-learning-article h4{font-size:20px}}
 @media(max-width:400px){.sc-learning-header h3{font-size:26px}.sc-learning-header>.sc-learning-clear{min-height:44px;padding:9px 12px}}
+
+.sc-learning{padding-top:28px;border-top:1px solid #8b91854d}
+.sc-learning-stage{--article-dot:#829f52;position:relative;isolation:isolate;padding:10px 0}
+.sc-learning-stage[data-topic='Workout']{--article-dot:#b48251}
+.sc-learning-stage[data-topic='Recovery']{--article-dot:#9c86b6}
+.sc-learning-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,var(--article-dot) 1.8px,transparent 2px);background-size:20px 20px;mask-image:radial-gradient(ellipse at center,#000 25%,transparent 74%);opacity:.55}
+@media(max-width:600px){.sc-learning{padding-top:24px}.sc-learning-stage::before{background-size:16px 16px}}
