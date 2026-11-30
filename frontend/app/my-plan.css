@@ -41,3 +41,9 @@
 .my-plan-task-groups>.workout-technique-notes summary{padding-block:4px}
 .app-shell[data-section='plans'] .my-plan-todo:has(>.my-plan-task-groups>.workout-technique-notes){padding-bottom:24px}
 @media(max-width:600px){.my-plan-task-groups>.my-plan-preparation{margin-top:20px}.my-plan-task-groups>.workout-technique-notes{margin-top:12px}.app-shell[data-section='plans'] .my-plan-todo:has(>.my-plan-task-groups>.workout-technique-notes){padding-bottom:20px}}
+.my-plan-back-first{display:flex;justify-content:flex-end;margin-top:16px}
+.app-shell[data-section='plans'] .my-plan-back-first>button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid #b49b24;border-radius:50%;background:#ffe135;color:#292c28;cursor:pointer}
+.my-plan-back-first>button:focus-visible{outline:3px solid #675000;outline-offset:3px}
+.my-plan-back-first>button:hover{background:#ffed80}
+.my-plan-task-list>article[tabindex='-1']{scroll-margin-top:24px}
+.my-plan-task-list>article[tabindex='-1']:focus-visible{outline:2px solid #897017;outline-offset:4px;border-radius:16px}

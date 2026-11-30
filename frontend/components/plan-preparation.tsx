@@ -30,6 +30,9 @@ export function PlanPreparation({ profile, owner }: { profile: OnboardingProfile
     prepareInitialPlans(owner, profile, value => { if (active) setProgress(value) }).then(value => { if (active) setResult(value) }).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Plan preparation could not finish. Please retry.') })
     return () => { active = false }
   }, [owner, profile, attempt])
+  useEffect(() => {
+    if (result && !error) router.replace('/')
+  }, [result, error, router])
   const phase = result ? 3 : elapsed < 1300 ? 0 : elapsed < 2700 ? 1 : 2
   const current = phases[phase]
   const goal = goalOptions.find(([key]) => key === profile.goal)?.[1]
@@ -56,9 +59,9 @@ export function PlanPreparation({ profile, owner }: { profile: OnboardingProfile
       <div className="prep-preferences"><span>{goal}</span><span>{profile.days.length} training days · {profile.sessionMinutes} min</span><span>{profile.diet}</span></div>
       <div className="prep-progress"><progress max={progress.total || 1} value={result ? progress.total || 1 : progress.completed} aria-label="Plan preparation progress" /><div role="status" aria-live="polite" aria-atomic="true"><strong>{error ? 'Preparation paused' : current.title}</strong><span>{progress.total ? progress.completed + ' of ' + progress.total + ' calendar days processed' : current.description}</span></div></div>
       <ol className="prep-checklist" aria-label="Planning setup steps">{phases.slice(0, 3).map(({ title, icon: Icon }, index) => <li key={title} className={phase > index ? 'complete' : phase === index ? 'current' : ''}><span>{phase > index ? <Check size={14} /> : <Icon size={14} />}</span><span>{['Your goal', 'Exercise preferences', 'Meal preferences'][index]}</span></li>)}</ol>
-      <p className="prep-note">{range ? <>Plans cover <strong>{formatWorkoutDate(range.start)} to {formatWorkoutDate(range.end)}</strong> ({range.days} calendar days). {range.basis === 'review' && 'No target-weight date is available, so this is a four-week planning period. '}</> : 'Review your plan start date.'} Meals continue on rest days. Future plans are editable drafts using your current inputs; review them every four weeks and update them as your needs change. Keep this page open until preparation finishes.</p>
+      <p className="prep-note">{range ? <>Plans: <strong>{formatWorkoutDate(range.start)} to {formatWorkoutDate(range.end)}</strong>. </> : 'Review your plan start date. '}Meals include rest days. You can edit your plans anytime.</p>
       {error && <div role="alert" className="prep-feedback"><p>{error}</p><button type="button" className="prep-continue" onClick={() => setAttempt(value => value + 1)}>Retry preparation</button><Link className="prep-continue" href="/onboarding">Review preferences</Link></div>}
-      {result && <div className="prep-feedback" role="status"><p>{result.planned ? result.planned + ' new daily schedules prepared across ' + result.days + ' calendar days.' : 'No new schedules added. Existing plans were kept; review any planning notes below.'} {result.pending && 'Device copies are waiting to sync.'}</p>{result.attention.length > 0 && <ul>{result.attention.map(note => <li key={note}>{note}</li>)}</ul>}</div>}
+      {result && <div className="prep-feedback" role="status"><p>Plans ready. Opening FitSync{result.pending ? ' - some device copies are waiting to sync.' : '.'}</p>{result.attention.length > 0 && <details><summary>Planning notes</summary><ul>{result.attention.map(note => <li key={note}>{note}</li>)}</ul></details>}</div>}
       {phase === 3 && <Link className="prep-continue" href="/">Continue to app <ArrowRight size={15} /></Link>}
     </section>
     <p className="prep-footer">MOVE. FUEL. FEEL GOOD.</p>

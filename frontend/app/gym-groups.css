@@ -202,3 +202,46 @@
  .gg-create-photo{flex-basis:86px;width:86px;height:154px}
  .gg-selection-editorial .gg-directory{grid-template-columns:1fr}
 }
+.gg-create-launch{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:22px;border-radius:12px;background:#f2edf6;color:#573c69}
+.gg-create-launch h4{color:inherit;font-size:23px;margin:0 0 12px}
+.gg-create-launch p{margin:0;font-size:13px;line-height:1.7;max-width:48ch}
+.gg-create-launch>.gg-primary{width:100%}
+.gg-create-modal form{margin:0}
+.gg-create-modal .gg-small{margin:0}
+@media(max-width:600px){.gg-create-launch{padding:18px;gap:20px}}
+.gg-selection-editorial .gg-selection-section{border-top:0;padding-top:8px;margin-bottom:36px}
+.gg-selection-editorial .gg-selection-heading{align-items:center;gap:10px}
+.gg-selection-editorial .gg-selection-heading h3{font-size:26px}
+.gg-selection-editorial .gg-memberships-layout{align-items:stretch;gap:32px;padding:22px;background:#edf3f8;border-radius:14px}
+.gg-selection-editorial .gg-memberships-content{align-self:center}
+.gg-selection-editorial .gg-my-gyms-list>button{border-bottom:0;padding:14px 0}
+.gg-selection-editorial .gg-my-gyms-list>button+button{border-top:1px solid #cad9e7}
+.gg-selection-editorial .gg-my-gyms-list>button:hover{background:#dde9f3}
+.gg-selection-editorial .gg-memberships-photo{height:210px}
+.gg-selection-editorial .gg-select-access{padding-top:8px}
+.gg-selection-editorial .gg-entry>form{background:#fff4d6;padding:24px}
+.gg-selection-editorial .gg-create-launch{position:relative;isolation:isolate;overflow:hidden;justify-content:space-between;padding:24px;gap:18px;background:#ece5f3;color:#50375f}
+.gg-create-launch:after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#ece5f3 35%,#ece5f3e8 65%,#ece5f3b0),url('/article-photos/strength.webp') right center/cover no-repeat;pointer-events:none}
+.gg-create-launch-heading{display:flex;align-items:center;gap:12px}
+.gg-create-launch-heading h4{margin:0;font-size:25px}
+.gg-create-launch>p{flex:1;max-width:42ch;font-size:14px}
+.gg-selection-editorial .gg-select-discover{padding:24px;background:#f1f6f3;border-radius:14px}
+.gg-selection-editorial .gg-select-discover .gg-search{border:0;padding:0;margin:0 0 12px}
+.gg-selection-editorial .gg-directory{gap:0 28px}
+.gg-selection-editorial .gg-directory>article{border-bottom:0;padding:20px 0 8px}
+.gg-selection-editorial .gg-directory>article:nth-child(n+3){border-top:1px solid #c5dbd1;margin-top:20px}
+.gg-selection-editorial>.gg-disclaimer{border:0;padding-top:0;font-size:11px;max-width:100ch}
+.app-shell[data-home-preview-dark='true'] .gg-selection-editorial .gg-memberships-content{color:#253332}
+.app-shell[data-home-preview-dark='true'] .gg-selection-editorial .gg-memberships-content .gg-my-gyms-list>button{color:#253332}
+.app-shell[data-home-preview-dark='true'] .gg-selection-editorial .gg-select-discover .gg-selection-heading,
+.app-shell[data-home-preview-dark='true'] .gg-selection-editorial .gg-select-discover .gg-directory>article,
+.app-shell[data-home-preview-dark='true'] .gg-selection-editorial .gg-select-discover>.gg-small{color:#2c5a50}
+@media(max-width:600px){
+ .gg-selection-editorial .gg-selection-heading h3{font-size:22px}
+ .gg-selection-editorial .gg-selection-section{margin-bottom:28px}
+ .gg-selection-editorial .gg-memberships-layout{padding:16px;gap:16px}
+ .gg-selection-editorial .gg-memberships-photo{height:145px}
+ .gg-selection-editorial .gg-entry>form,.gg-selection-editorial .gg-create-launch{padding:20px}
+ .gg-selection-editorial .gg-select-discover{padding:18px}
+ .gg-selection-editorial .gg-directory>article+article{border-top:1px solid #c5dbd1;margin-top:16px}
+}
