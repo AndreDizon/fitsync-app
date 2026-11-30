@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { requiredPreparation, defaultStretchId, stretchingExercises, stretchingSource, stretchingTime, warmupExercises, warmupSource } from '../../shared/workout-warmup'
 import type { SessionPreparation } from '../../shared/daily-plans'
 import { durationLabel } from '@/lib/exercise-guidance'
-import { Activity, StretchHorizontal, BookOpen, Check, ArrowRight, Dumbbell, ChevronDown } from 'lucide-react'
+import { Activity, StretchHorizontal, BookOpen, ArrowRight, Dumbbell, ChevronDown } from 'lucide-react'
 import '@/app/workout-warmup.css'
 
 export function WorkoutWarmup({ startTime, machines = false, preparation, adjustments = [], busy = false, onChange, onView }: { startTime?: string; machines?: boolean; preparation?: SessionPreparation; adjustments?: string[]; busy?: boolean; onChange?: (preparation: SessionPreparation) => void; onView: (id: string) => void }) {
@@ -31,7 +31,7 @@ export function WorkoutWarmup({ startTime, machines = false, preparation, adjust
     if (plan) onChange?.(next); else setLibraryPreparation(next)
   }
   return <section className="workout-warmup" aria-label="Workout preparation">
-    <header className="workout-preparation-heading"><div><h3>{plan ? 'Before your workout' : 'Warm-up & stretching'}</h3><p>Warm up first, then stretch gently. Both are included in every workout plan.</p></div><span className="workout-preparation-required"><Check size={15} aria-hidden="true"/>Both required</span></header>
+    <header className="workout-preparation-heading"><span className="workout-preparation-heading-icon"><Dumbbell size={23} aria-hidden="true"/></span><div><h3>{plan ? 'Before your workout' : 'Warm-up & stretching'}</h3><p>Warm up first, then stretch gently. Both are included in every workout plan.</p></div></header>
     <ol className="workout-preparation-order" aria-label="Preparation order"><li><span>1</span><div><strong>Warm up</strong><small>{durationLabel(warmupSeconds)} easy movement</small></div><ArrowRight size={16} aria-hidden="true"/></li><li><span>2</span><div><strong>Stretch</strong><small>{durationLabel(stretchingSeconds)} gentle holds</small></div><ArrowRight size={16} aria-hidden="true"/></li><li><span>3</span><div><strong>Start workout</strong><small>{plan?displayTime(startTime!):'After preparation'}</small></div></li></ol>
     {plan && <dl className="workout-preparation-times" aria-live="polite" aria-label="Preparation schedule"><div><dt>Prepare at</dt><dd>{displayTime(clock!)}{before! < 0 && <small>Previous day</small>}</dd></div><div><dt>Workout starts</dt><dd>{displayTime(startTime!)}</dd></div><div><dt>Preparation time</dt><dd>{durationLabel(seconds)}</dd></div></dl>}
     <div className="workout-preparation-content is-combined">

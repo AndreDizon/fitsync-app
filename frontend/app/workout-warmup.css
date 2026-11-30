@@ -5,7 +5,6 @@
 .workout-warmup small{display:block;font-size:12px;line-height:1.6;color:#526253}
 .workout-preparation-heading{display:flex;align-items:start;justify-content:space-between;gap:14px;padding:20px 24px;background:#fff4ce;color:#55431b}
 .workout-preparation-heading p{margin:0}
-.workout-preparation-required{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:5px 8px;border-radius:7px;background:#ffe43b;color:#45360d;font-size:12px;font-weight:700}
 .workout-preparation-order{list-style:none;margin:0;padding:18px 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-block:1px solid #e2dac1;background:#fffdf8}
 .workout-preparation-order li{display:flex;align-items:center;gap:10px;min-width:0}
 .workout-preparation-order li>span,.workout-ready-step>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#dfeaf7;color:#294865;flex-shrink:0;font-size:14px;font-weight:700}
@@ -73,3 +72,38 @@
 @media(max-width:750px){.workout-stretch-selection{grid-template-columns:1fr}.workout-warmup-stage{grid-template-columns:110px minmax(0,1fr);gap:16px}.workout-preparation-art img{width:90px;height:110px}}
 @media(max-width:500px){.workout-preparation-heading{padding:18px 16px;flex-wrap:wrap;gap:10px}.workout-warmup h3{font-size:20px}.workout-preparation-order{padding:14px 16px;gap:8px}.workout-preparation-order li{flex-wrap:wrap;align-content:start;gap:6px}.workout-preparation-order li>div{flex-basis:100%}.workout-preparation-order li>svg{display:none}.workout-preparation-order strong{font-size:12px}.workout-preparation-order small{font-size:10px}.workout-preparation-times{padding:12px 16px;gap:12px 20px}.workout-preparation-times dt{font-size:10px}.workout-preparation-times dd{font-size:14px}.workout-preparation-section{padding:18px 16px}.workout-preparation-section-title{gap:8px}.workout-preparation-section-title h4{font-size:18px}.workout-warmup-stage{grid-template-columns:1fr}.workout-preparation-art{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 12px}.workout-preparation-art img{width:76px;height:76px}.workout-stretch-toolbar{display:block}.workout-stretch-toolbar p{margin-bottom:12px}.workout-stretch-art{width:38px;height:46px}.workout-ready-step{padding:16px}.workout-preparation-footer{padding:0 16px}}
 @media(prefers-reduced-motion:reduce){.workout-preparation-footer summary>svg:last-child{transition:none}}
+.workout-warmup{padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.workout-preparation-heading{align-items:center;gap:14px;border-radius:22px;background:linear-gradient(115deg,#37322e,#242c2c);color:#fffaf0;box-shadow:inset 1px 2px 3px #ffffff20,0 6px 16px #30332915}
+.workout-preparation-heading>div{flex:1;min-width:0}
+.workout-preparation-heading h3{font-size:23px}
+.workout-preparation-heading p{color:#ede8da}
+.workout-preparation-heading-icon{display:grid;place-items:center;flex-shrink:0;width:48px;height:48px;border-radius:14px;background:#ffe43b;color:#2c3329;box-shadow:inset 1px 2px 3px #fff9,0 3px 6px #0002}
+.workout-preparation-order{margin:14px 0 0;border:0;border-radius:22px;background:#fffdf8;box-shadow:inset 1px 2px 3px #fff,0 5px 14px #34322d12}
+.workout-preparation-times{margin:14px 0;border:0;border-radius:18px;background:#2b3430;color:#fffaf0;box-shadow:inset 1px 2px 3px #ffffff16,0 4px 12px #34322d12}
+.workout-preparation-times>div{flex:1;min-width:0}
+.workout-preparation-times dt{color:#d9e1d8}
+.workout-preparation-times dd{color:#ffe43b;font-size:17px}
+.workout-preparation-times small{color:#e7e7dc}
+.workout-preparation-section{margin-top:14px;padding:0;background:#fffdf9;border:0;border-radius:22px;overflow:hidden;box-shadow:inset 1px 2px 3px #fff,0 6px 16px #34322d14}
+.workout-preparation-section-title{margin:0;padding:18px 24px;background:linear-gradient(115deg,#365c82,#253d55);color:#fff}
+.workout-preparation-section-title>span{width:40px;height:40px;border-radius:12px;background:#ffe43b;color:#29352c;box-shadow:inset 1px 2px 3px #fff8}
+.workout-preparation-section-title p{color:#e4edf6}
+.workout-preparation-section-title>small{background:#ffffff1a;color:#fff8de}
+.workout-preparation-stretch .workout-preparation-section-title{background:linear-gradient(115deg,#396352,#253f36)}
+.workout-preparation-stretch .workout-preparation-section-title>span{background:#ffe43b;color:#29352c}
+.workout-preparation-stretch .workout-preparation-section-title>small{background:#ffffff1a;color:#fff8de}
+.workout-preparation-stretch .workout-preparation-section-title p{color:#e0efe3}
+.workout-warmup-stage{padding:20px 24px}
+.workout-warmup-choice select{font-weight:500;border-radius:12px}
+.workout-stretch-toolbar{margin:0;padding:20px 24px 14px}
+.workout-stretch-selection{margin:0 24px}
+.workout-stretch-selection>div.is-selected{background:#eef5e9;border-radius:12px;padding-inline:10px;border-color:transparent}
+.workout-stretch-selection>div{margin-bottom:6px;padding-inline:10px}
+.workout-stretch-dosage{margin:10px 24px 0;padding:14px 0 18px}
+.workout-preparation-stretch>.workout-warmup-options,.workout-preparation-stretch>small{margin:0;padding:0 24px 18px}
+.workout-warmup button{border-radius:12px;box-shadow:inset 1px 2px 3px #ffffffa0,0 2px 5px #34322d14}
+.workout-ready-step{margin-top:14px;border:0;border-radius:20px;background:linear-gradient(110deg,#594634,#373b2e);color:#fff7df;box-shadow:inset 1px 2px 3px #ffffff16,0 5px 14px #34322d12}
+.workout-ready-step p{color:#e9e4d3}
+.workout-preparation-footer{margin-top:14px;border:0;border-radius:18px;background:#fffdf8;box-shadow:0 4px 12px #34322d10}
+@media(max-width:600px){.workout-preparation-heading{border-radius:18px}.workout-preparation-heading h3{font-size:21px}.workout-preparation-heading-icon{width:42px;height:42px;border-radius:12px}.workout-preparation-section,.workout-preparation-order{border-radius:18px}.workout-preparation-section-title{padding:16px}.workout-warmup-stage{padding:16px}.workout-stretch-toolbar{padding:16px 16px 12px}.workout-stretch-selection{margin-inline:16px}.workout-stretch-dosage{margin-inline:16px}.workout-preparation-times dd{font-size:15px}.workout-preparation-stretch>.workout-warmup-options,.workout-preparation-stretch>small{padding-inline:16px}}
+@media(max-width:500px){.workout-preparation-heading{flex-wrap:nowrap}.workout-preparation-heading-icon{width:38px;height:38px}.workout-preparation-heading h3{font-size:20px}.workout-preparation-section{padding:0}}
