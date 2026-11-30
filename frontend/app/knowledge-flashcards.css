@@ -72,3 +72,9 @@
 .kf-topic-image{align-self:start;min-height:0;height:clamp(320px,34vw,420px)}
 .kf-root>.kf-about{width:100%;margin-top:22px;padding-top:14px}
 @media(max-width:600px){.kf-topic-image{height:150px}.kf-root>.kf-about{margin-top:20px}}
+
+/* Editorial copy stays legible directly on dark page backgrounds. */
+.app-shell[data-home-preview-dark='true'] .kf-root{color:#f7f8fa}
+.app-shell[data-home-preview-dark='true'] .kf-root :is(.kf-header,.kf-header h3,.kf-header p,.kf-controls legend,.kf-progress,.kf-card h4,.kf-prompt,.kf-complete>p,.kf-about,.kf-about summary,.kf-about p){color:#f7f8fa}
+.app-shell[data-home-preview-dark='true'] .kf-root :is(.kf-controls,.kf-about){border-color:#ffffff38}
+.app-shell[data-home-preview-dark='true'] .kf-about a{color:#ffe56b}
