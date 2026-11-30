@@ -47,7 +47,7 @@ export function Onboarding({ name, profile }: { name: string; profile: Onboardin
   const targetMaximum = draft.goal === 'fat_loss' && Number(draft.weightKg) >= 20 && Number(draft.weightKg) <= 350 ? Number(draft.weightKg) : 350
   const sessionSuggestion = suggestSessionMinutes(draft)
   const restSuggestion = workoutRestPrescription({ ...draft, workoutRestSeconds: 'auto' }).seconds
-  const restLabel = (seconds: number) => seconds < 120 ? seconds + ' sec' : seconds / 60 + ' min'
+  const restLabel = (seconds: number) => seconds / 60 + (seconds === 60 ? ' min' : ' mins')
   const program = workoutWeightOutlook(draft)
   const planningRange = initialPlanRange(draft)
   const restDays = days.filter(day => !draft.days.includes(day))
@@ -153,10 +153,12 @@ export function Onboarding({ name, profile }: { name: string; profile: Onboardin
               {draft.workoutStartDate && !workoutDateAllowed(draft.workoutStartDate, draft.days) && <p className="onb-rest-help" role="alert">Your selected start date is now a rest day. Choose an available date above.</p>}
               <header className="onb-question-group"><h2>Session timing & recovery</h2><p>Your time budget includes exercise, rests, warm-up and cooldown.</p></header>
               <div className="onb-input onb-workout-start"><label htmlFor="workout-start-time">What time would you like to start your workout?</label><small id="workout-start-help">Your first exercise starts here. Later exercises follow using their estimated durations. Local time in {draft.timeZone.replaceAll('_', ' ')}. Applies when you generate a new day.</small><input id="workout-start-time" type="time" step={60} value={draft.workoutStartTime} aria-describedby="workout-start-help" onClick={event => { if (event.currentTarget.showPicker) { event.preventDefault(); event.currentTarget.focus(); try { event.currentTarget.showPicker() } catch { /* Native text editing remains available. */ } } }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); try { event.currentTarget.showPicker?.() } catch { event.currentTarget.focus() } } }} onChange={event => update('workoutStartTime', event.target.value)} /></div>
-              <Choices legend="Rest between sets" options={workoutRestOptions} optionLabels={Object.fromEntries(workoutRestOptions.map(value => [value, value === 'auto' ? 'Auto: ' + restLabel(restSuggestion) : restLabel(Number(value))]))} value={draft.workoutRestSeconds || 'auto'} onChange={value => update('workoutRestSeconds', value)} suggested="auto" hint="Use the suggested rest, or choose your own starting time." />
+              <section className="onb-session-settings" aria-label="Rest between sets">
+              <Choices legend="Rest between sets" options={workoutRestOptions} optionLabels={Object.fromEntries(workoutRestOptions.map(value => [value, value === 'auto' ? 'Auto: ' + restLabel(restSuggestion) : restLabel(Number(value))]))} value={draft.workoutRestSeconds || 'auto'} onChange={value => update('workoutRestSeconds', value)} suggested="auto" hint="Use the suggested rest, or choose your own duration." />
               <HealthReference title={restLabel(restSuggestion) + ' suggested rest - adjusted by exercise'} sources={['strength']}>
                 <p>Auto follows your goal and exercise: strength-focused or heavy lifts use 2 to 5 minutes; other resistance work uses 1 to 3 minutes, or 1 to 2 for endurance. Your chosen time is adjusted to these exercise ranges. Rest, warm-up and cooldown count toward session time.</p>
               </HealthReference>
+              </section>
               <section className="onb-session-settings" aria-label="Session duration">
               <Choices legend="Minutes per session" options={sessionMinuteOptions} value={draft.sessionMinutes} onChange={value => update('sessionMinutes', value)} suggested={sessionSuggestion?.minutes} hint="Includes warm-up, exercise, rest and cooldown. Choose what fits your day." />
               <HealthReference className="onb-session-recommendation" title={<span className="onb-session-guidance">
