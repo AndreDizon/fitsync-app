@@ -20,7 +20,7 @@ export function GymGroupsCard({onOpen}:{onOpen:()=>void}){
     {Icon:ClipboardList, category:'Plans & membership', detail:'Available plans and coverage dates', title:'Keep your next steps clear.', body:'Compare plans, review your membership dates and ask staff about renewals. Chat with your gym and share workout playlists.', note:'Your personal health records stay private'},
   ]
   return <section id="sc-community-gyms" className="sc-gyms-overview sc-designed-overview" aria-labelledby="sc-gyms-title">
-    <header className="sc-editorial-section-heading"><div><h3 id="sc-gyms-title">Your gym, your team</h3><p>Create a gym community or join one to train together.</p></div><button type="button" data-view-section="gyms" onClick={onOpen}>Explore gyms<ArrowRight size={17}/></button></header>
+    <header className="sc-editorial-section-heading"><div><h3 id="sc-gyms-title"><Building2 size={23} aria-hidden="true"/>Your gym, your team</h3><p>Create a gym community or join one to train together.</p></div><button type="button" data-view-section="gyms" onClick={onOpen}>Explore gyms<ArrowRight size={17}/></button></header>
     <div className="sc-examples sc-gym-preview">
       <div className="sc-examples-label"><span>Inside your gym</span><small>For members, staff and gym admins</small></div>
       <div className="sc-examples-grid">{features.map(({Icon,category,detail,title,body,note})=><article className="sc-example-post" key={category}>

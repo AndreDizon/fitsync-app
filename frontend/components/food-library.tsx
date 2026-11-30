@@ -8,6 +8,7 @@ import { FoodArt } from './food-art'
 import { FoodDetails } from './food-details'
 import { FoodGroupBadge, foodGroupTone } from './food-group-badge'
 import { LearningArticles } from './learning-articles'
+import { LibraryCatalogSection } from './library-catalog-section'
 import { HealthReference } from './health-reference'
 import '@/app/food-library.css'
 import '@/app/library-workspace.css'
@@ -49,6 +50,7 @@ export function FoodLibrary() {
   return <div className="food-library">
     <header className="food-library-heading plan-tab-page-heading sync-status-heading"><div><p className="food-kicker">YOUR NUTRITION LIBRARY</p><h2>Browse foods & nutrition articles</h2><p>Explore 100 foods common in Filipino meals, with nutrient references, six dish ideas each and articles on balanced eating.</p></div><OfflineLibraryStatus catalog="food" compact /></header>
     <LearningArticles/>
+    <LibraryCatalogSection label="Food catalog">
     <HealthReference title="Understand portions, preparation & food data" sources={['diet', 'foodData']}>
       <p>Cards show nutrition for the listed edible portion. Open a food to change the amount or compare per 100 g. Match raw or cooked weights to the food state shown.</p>
       <p>Use food groups to build variety, not a list of good or bad foods. A balanced eating pattern includes vegetables, fruit, starchy foods, protein sources and suitable fats; individual needs differ.</p>
@@ -65,6 +67,7 @@ export function FoodLibrary() {
     })}</div> : <div className="food-empty"><Utensils size={30} /><h3>No foods match these choices.</h3><p>Browse the library or clear a filter to find something different.</p><button className="food-primary" onClick={() => { clearFilters() }}>Browse all foods <ArrowRight size={15} /></button></div>}
     {filtered.length > 0 && <nav className="food-pagination" aria-label="Food pages"><button disabled={currentPage <= 1} onClick={() => changePage(currentPage - 1)}><ArrowLeft size={15} />Previous</button><span>Page {currentPage} of {totalPages}</span><div className="food-page-numbers">{Array.from({ length: totalPages }, (_, index) => index + 1).map(number => <button key={number} aria-label={`Food page ${number}`} aria-current={number === currentPage ? 'page' : undefined} onClick={() => changePage(number)}>{number}</button>)}</div><button disabled={currentPage >= totalPages} onClick={() => changePage(currentPage + 1)}>Next<ArrowRight size={15} /></button></nav>}
     <p className="food-library-credit">100-food library · Nutrition from <a href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noreferrer">USDA FoodData Central</a> · Values vary with preparation and product. Use My Plan to schedule foods or create a food playlist.</p>
+    </LibraryCatalogSection>
     {selected && <FoodDetails key={selected.id} food={selected} onClose={close} />}
   </div>
 }

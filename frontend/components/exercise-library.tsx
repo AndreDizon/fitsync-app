@@ -7,6 +7,7 @@ import '@/app/exercise-library.css'
 import '@/app/library-workspace.css'
 import { OfflineLibraryStatus } from '@/components/offline-library-status'
 import { LearningArticles } from './learning-articles'
+import { LibraryCatalogSection } from './library-catalog-section'
 import { HealthReference } from './health-reference'
 import { durationLabel, exerciseGuidance, guidanceLevels, type GuidanceLevel } from '@/lib/exercise-guidance'
 import { exerciseTechnique, techniqueSources } from '@/lib/exercise-technique'
@@ -151,6 +152,7 @@ export function ExerciseLibrary() {
   return <div className="page library-page exercise-library-page">
     <header className="plan-tab-page-heading exercise-library-heading sync-status-heading"><div><p className="eyebrow">YOUR LIBRARY</p><h2>Browse exercises & workout articles</h2><p>Explore 100 exercises by focus and equipment, plus articles on training, nutrition and recovery.</p></div><OfflineLibraryStatus compact /></header>
     <LearningArticles/>
+    <LibraryCatalogSection label="Exercise catalog">
     <HealthReference title="Use the workout library with confidence" sources={['activity', 'strength']}>
       <p>Explore by body area, equipment and movement pattern. Open an exercise for technique steps, an editable starting target and practical progression guidance.</p>
       <p>A balanced routine needs more than one body area. A focus filter helps you browse; it does not mean that one exercise guarantees a particular body change. Record sets, repetitions and resistance in My Plan to track performance.</p>
@@ -194,6 +196,7 @@ export function ExerciseLibrary() {
       <nav className="exercise-pagination" aria-label="Exercise pages"><button disabled={page <= 1} onClick={() => changePage(page - 1)}><ArrowLeft size={15} /> Previous</button><span>Page {data.page} of {data.totalPages}</span><div className="exercise-page-numbers">{Array.from({ length: data.totalPages }, (_, index) => index + 1).map(number => <button key={number} aria-label={`Exercise page ${number}`} aria-current={number === data.page ? 'page' : undefined} onClick={() => changePage(number)}>{number}</button>)}</div><button disabled={page >= data.totalPages} onClick={() => changePage(page + 1)}>Next <ArrowRight size={15} /></button></nav>
     </>}
     <p className="exercise-source-credit">100 exercises curated for FitSync · Demonstrations from <a href="https://github.com/JahelCuadrado/ExerciseGymGifsDB" target="_blank" rel="noreferrer">JahelCuadrado / ExerciseGymGifsDB</a></p>
+    </LibraryCatalogSection>
     {selected && <ExerciseDetails key={selected.id} exercise={selected} onClose={close} />}
   </div>
 }
