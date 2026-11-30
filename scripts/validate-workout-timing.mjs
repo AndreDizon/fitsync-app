@@ -16,10 +16,10 @@ const allIds = engine.stretchingExercises.map(exercise => exercise.id)
 assert.deepEqual(engine.stretchingTime(allIds, 4), { holdSeconds: 960, preparationSeconds: 150, totalSeconds: 1110 })
 const saved = engine.blankWeek('2026-11-30')
 saved.days[0].workout.items = [{ ...item, id: '11111111-1111-4111-8111-111111111111', done: false, preparation: { ...item.preparation, warmupSeconds: 0, stretchingSeconds: 120, stretchExerciseId: 'rear-deltoid-stretch', stretchingStatus: 'completed' } }]
-assert.deepEqual(engine.parsePlanWeek(saved).days[0].workout.items[0].preparation, saved.days[0].workout.items[0].preparation, 'Stretch selection and completion survive sync/offline round trips')
+assert.deepEqual(engine.parsePlanWeek(saved).days[0].workout.items[0].preparation, engine.requiredPreparation(saved.days[0].workout.items[0].preparation), 'Unfinished saved workouts upgrade to both preparation stages')
 const withWarmup = structuredClone(saved.days[0].workout.items[0])
 withWarmup.preparation.warmupSeconds = 300
-assert.equal(engine.taskBlockMinutes(withWarmup), engine.taskBlockMinutes(saved.days[0].workout.items[0]), 'Optional warm-up must not move the exercise block')
+assert.equal(engine.taskBlockMinutes(withWarmup), engine.taskBlockMinutes(saved.days[0].workout.items[0]), 'Pre-start warm-up must not move the exercise block')
 assert.equal(engine.taskMinutes(withWarmup), engine.taskMinutes(saved.days[0].workout.items[0]) + 5, 'Optional warm-up adds exactly five pre-start minutes')
 for (const [warmupSeconds, stretchingSeconds, leadMinutes] of [[0, 120, 2], [300, 0, 5], [300, 120, 7]]) {
   const choice = structuredClone(saved)
@@ -27,8 +27,8 @@ for (const [warmupSeconds, stretchingSeconds, leadMinutes] of [[0, 120, 2], [300
   task.preparation = { ...task.preparation, warmupSeconds, stretchingSeconds, stretchingStatus: undefined }
   const parsed = engine.parsePlanWeek(JSON.parse(JSON.stringify(choice)))
   assert(parsed)
-  assert.equal(parsed.days[0].workout.items[0].preparation.warmupSeconds, warmupSeconds)
-  assert.equal(parsed.days[0].workout.items[0].preparation.stretchingSeconds, stretchingSeconds, 'Zero stretching must remain zero in warm-up-only mode')
+  assert.equal(parsed.days[0].workout.items[0].preparation.warmupSeconds, 300)
+  assert.equal(parsed.days[0].workout.items[0].preparation.stretchingSeconds, 150, 'Every unfinished workout includes stretching')
   assert.equal(Math.round((engine.taskMinutes(task) - engine.taskBlockMinutes(task)) * 60), leadMinutes * 60)
   assert.equal(task.time, '14:00', 'Preparation choice leaves the workout block start unchanged')
 }
@@ -56,8 +56,8 @@ let checked = 0
 for (const experience of ['Beginner', 'Intermediate', 'Advanced']) for (const sessionMinutes of ['30', '45', '60', '90']) for (const workoutRestSeconds of ['auto', '120', '300']) {
   const schedule = engine.formulateDay({ ...profile, experience, sessionMinutes, workoutRestSeconds }, 'workout', 0, 3, [], false, '2026-11-30').schedule
   assert(schedule.items.length)
-  assert.equal(schedule.items[0].preparation.stretchingSeconds, 0)
-  assert.equal(schedule.items.reduce((sum, task) => sum + task.preparation.warmupSeconds, 0), 300, 'New plans include a five-minute warm-up without blocking user choices')
+  assert.equal(schedule.items[0].preparation.stretchingSeconds, 150)
+  assert.equal(schedule.items.reduce((sum, task) => sum + task.preparation.warmupSeconds, 0), 300, 'New plans include a five-minute warm-up alongside required stretching')
   let total = 0
   for (const task of schedule.items) {
     const parts = engine.taskTimeBreakdown(task)
@@ -71,3 +71,6 @@ for (const experience of ['Beginner', 'Intermediate', 'Advanced']) for (const se
   assert(schedule.items.reduce((sum, task) => sum + engine.taskMinutes(task) * 60, 0) <= Number(sessionMinutes) * 60, 'Preparation is counted once within the generated time budget')
 }
 console.log(`PASS workout timing: exact rep/time arithmetic, one-set recovery, legacy tasks, preparation counted once, and ${checked} generated blocks across expertise, rest and session choices.`)
+
+const complete=structuredClone(saved);complete.days[0].workout.items[0].done=true;assert.deepEqual(engine.parsePlanWeek(complete).days[0].workout.items[0].preparation,complete.days[0].workout.items[0].preparation,'Completed workout history is preserved')
+const reordered=structuredClone(saved);reordered.days[0].workout.items.unshift({...reordered.days[0].workout.items[0],id:'22222222-2222-4222-8222-222222222222',preparation:undefined});const upgraded=engine.parsePlanWeek(reordered);assert.equal(upgraded.days[0].workout.items.reduce((n,t)=>n+(t.preparation?.warmupSeconds||0),0),300);assert.equal(upgraded.days[0].workout.items.reduce((n,t)=>n+(t.preparation?.stretchingSeconds||0),0),150)

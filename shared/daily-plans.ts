@@ -5,7 +5,7 @@ import { defaultWorkoutStartTime } from './onboarding'
 import { newPlaylistItem, parsePlaylist, type PlaylistItem, type PlaylistKind } from './playlists'
 import type { OnboardingProfile } from './onboarding'
 import { youthEnergyRange } from './youth-energy'
-import { defaultStretchId, stretchingExercises, stretchingTime } from './workout-warmup'
+import { defaultStretchId, requiredPreparation, stretchingExercises, stretchingTime } from './workout-warmup'
 import { nutritionDateNote, strengthTrainingDays, workoutDateNote, workoutRestPrescription, validWorkoutDate, workoutDayIndex } from './workout-program'
 
 export type ActualSet = { amount: number; weightKg: number }
@@ -58,6 +58,16 @@ export function parsePlanWeek(value: unknown): PlanWeek | null {
         }
       }
       result.days[day][kind] = { source: schedule.source, variation: schedule.variation, rest: kind === 'workout' && schedule.rest, items: parsed.data.items.map((item, i) => ({ ...item, done: schedule.items[i].done, ...(schedule.items[i].secondsPerRep !== undefined ? { secondsPerRep: schedule.items[i].secondsPerRep } : {}), ...(schedule.items[i].preparation ? { preparation: { ...schedule.items[i].preparation! } } : {}), ...(schedule.items[i].actualSets ? { actualSets: schedule.items[i].actualSets!.map(set => ({ amount: set.amount, weightKg: set.weightKg })) } : {}) })) }
+      // Upgrade unfinished saved/manual/playlist workouts without changing their
+      // exercise start times or rewriting completed workout history.
+      if (kind === 'workout' && !schedule.rest && schedule.items.some(item => !item.done)) {
+        const items = result.days[day].workout.items
+        const source = items.find(item => (item.preparation?.warmupSeconds ?? 0) > 0 || (item.preparation?.stretchingSeconds ?? 0) > 0)?.preparation ?? items[0].preparation
+        const required = requiredPreparation(source)
+        items[0].preparation = { ...required, cooldownSeconds: items[0].preparation?.cooldownSeconds ?? 0, transitionSeconds: items[0].preparation?.transitionSeconds ?? 0 }
+        // Reordering a task must not duplicate the session's preparation.
+        for (const item of items.slice(1)) if (item.preparation) item.preparation = { ...item.preparation, warmupSeconds: 0, stretchingSeconds: 0 }
+      }
     }
   }
   result.revision = Number.isSafeInteger(raw.revision) && raw.revision >= 0 ? raw.revision : 0
@@ -169,7 +179,8 @@ export function formulateDay(profile: OnboardingProfile, kind: PlaylistKind, day
     const startMinutes = startHour * 60 + startMinute
     if (startMinutes + duration > 1440) return { schedule, notes: ['Choose an earlier workout start time or a shorter session to finish by midnight.'] }
     const warmup = 300, cooldown = duration < 30 ? 180 : 300
-    let remaining = duration * 60 - warmup - cooldown
+    const stretchSeconds = stretchingTime([defaultStretchId]).totalSeconds
+    let remaining = duration * 60 - warmup - cooldown - stretchSeconds
     const count = Math.min(10, Math.max(2, Math.ceil(duration / (prefer === 'stretching' ? 5 : 10))))
     const compound = (exercise: typeof exercises[number]) => exercise.category === 'strength' && ['Squat','Hinge','Push','Pull'].includes(exercise.movementPattern) && !/biceps|triceps|delts|calves|forearms/i.test(exercise.target)
     const heavy = (exercise: typeof exercises[number]) => compound(exercise) && exercise.equipment === 'barbell'
@@ -202,7 +213,7 @@ export function formulateDay(profile: OnboardingProfile, kind: PlaylistKind, day
     const rank = (item: PlanTask) => ['Main movements','Accessories & core','Conditioning','Mobility'].indexOf(workoutPhase(item))
     schedule.items.sort((a,b) => rank(a)-rank(b))
     if (!alternative && schedule.items.length) {
-      Object.assign(schedule.items[0].preparation!, { warmupSeconds: warmup, stretchingSeconds: 0, stretchExerciseIds: [defaultStretchId], stretchRepetitions: 2, stretchSetupSeconds: 30 })
+      Object.assign(schedule.items[0].preparation!, { warmupSeconds: warmup, stretchingSeconds: stretchSeconds, stretchExerciseIds: [defaultStretchId], stretchRepetitions: 2, stretchSetupSeconds: 30 })
       schedule.items[schedule.items.length - 1].preparation!.cooldownSeconds = cooldown
       // Grow work within bounded prescriptions before using any additional recovery/setup.
       let changed = true
@@ -249,7 +260,7 @@ export function formulateDay(profile: OnboardingProfile, kind: PlaylistKind, day
     for (const item of schedule.items) { item.time = clock(startMinutes + Math.floor(elapsed / 60)); elapsed += Math.round(taskBlockMinutes(item) * 60) }
     notes.push(weekDays[day] + ': ' + duration + '-minute ' + profile.experience.toLowerCase() + ' session for ' + (profile.focusAreas?.join(', ') || 'overall fitness') + ', using ' + profile.equipment.join(', ') + '. Your selected goal guides exercise type, sets and rest.')
     if (!schedule.items.length) notes.push('No eligible alternatives match your equipment, focus and movement preferences. Adjust onboarding or pick manually.')
-    notes.push(alternative ? 'Alternative exercises use their own set and rest estimates; replacing an item can change the session total.' : 'Your initial five-minute warm-up is included once in the session budget. Choose 5–10 minutes of warm-up, stretching, or both. Stretch time uses selected movements, 30-second holds, 2–4 repetitions and applicable sides, plus a separately identified setup allowance. Changing preparation does not move the workout start and may change total time. Held stretches use warm muscles and are generally best after training. Exercise blocks include work, between-set rest, cooldown and setup/transitions; these are estimates, not stopwatch measurements.')
+    notes.push(alternative ? 'Alternative exercises use their own set and rest estimates; replacing an item can change the session total.' : 'Warm-up and stretching are included once in every workout plan and in the session budget. Warm up for 5–10 minutes before gentle stretches. Stretch time uses selected movements, 30-second holds, 2–4 repetitions and applicable sides, plus a separately identified setup allowance. Changing preparation does not move the workout start and may change total time. Held stretches use warm muscles and are generally best after training. Exercise blocks include work, between-set rest, cooldown and setup/transitions; these are estimates, not stopwatch measurements.')
   } else {
     notes.push('Built around your ' + profile.diet.toLowerCase() + ' eating preference, ' + profile.mealsPerDay + ' meals, available preparation time and saved ingredient exclusions.')
     const target = planTargets(profile).energy

@@ -14,6 +14,12 @@ export const stretchingExercises = [
 ] as const
 export const stretchingSource = { label: 'Mayo Clinic: stretching guidance', url: 'https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848' }
 export const defaultStretchId = 'rear-deltoid-stretch'
+export function requiredPreparation(preparation?: import('./daily-plans').SessionPreparation) {
+  const ids = preparation?.stretchExerciseIds ?? [preparation?.stretchExerciseId ?? defaultStretchId]
+  const repetitions = preparation?.stretchRepetitions ?? 2
+  const setup = preparation?.stretchSetupSeconds ?? 30
+  return { ...preparation, warmupSeconds: Math.max(300, preparation?.warmupSeconds ?? 300), cooldownSeconds: preparation?.cooldownSeconds ?? 0, transitionSeconds: preparation?.transitionSeconds ?? 0, stretchExerciseIds: ids, stretchRepetitions: repetitions, stretchSetupSeconds: setup, stretchingSeconds: stretchingTime(ids, repetitions, setup).totalSeconds }
+}
 export function stretchingTime(ids: readonly string[], repetitions = 2, setupSeconds = 30) {
   const selected = stretchingExercises.filter(exercise => ids.includes(exercise.id))
   const holdSeconds = selected.reduce((sum, exercise) => sum + 30 * repetitions * exercise.sides, 0)
