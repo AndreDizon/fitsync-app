@@ -71,7 +71,7 @@ export function validateOnboarding(value: OnboardingDraft, step?: number, legacy
   }
   if (check(2)) {
     if (value.workoutStartDate && !validWorkoutDate(value.workoutStartDate)) errors.push('Choose a valid plan start date.')
-    if (value.exerciseReadiness && !['ready', 'review'].includes(value.exerciseReadiness) || requireProgramStart && !value.exerciseReadiness) errors.push('Review the exercise planning check.')
+    if (value.exerciseReadiness && !['ready', 'review'].includes(value.exerciseReadiness)) errors.push('Review the exercise planning check.')
     if (!oneOf(value.experience, ['Beginner', 'Intermediate', 'Advanced'])) errors.push('Choose your training experience.')
     if (value.days.length < 1 || value.days.length > (requireMeasurements ? maximumTrainingDays : 6) || new Set(value.days).size !== value.days.length || !value.days.every(day => oneOf(day, days))) errors.push('Choose 1–5 training days, leaving at least two rest days.')
     if (value.workoutStartDate && !workoutDateAllowed(value.workoutStartDate, value.days)) errors.push('Choose a workout start date on one of your training days, not a rest day.')
@@ -88,7 +88,7 @@ export function validateOnboarding(value: OnboardingDraft, step?: number, legacy
     if (!value.adjustments.every(item => oneOf(item, adjustmentOptions))) errors.push('Choose a valid movement preference.')
   }
   if (check(3)) {
-    if (value.nutritionContext && !['standard', 'review'].includes(value.nutritionContext) || requireProgramStart && !value.nutritionContext) errors.push('Choose whether standard nutrition estimates are suitable for you.')
+    if (value.nutritionContext && !['standard', 'review'].includes(value.nutritionContext)) errors.push('Choose whether standard nutrition estimates are suitable for you.')
     const first = value.firstMealTime || '08:00', last = value.lastMealTime || '19:00'
     if (![first, last].every(time => /^([01]\d|2[0-3]):[0-5]\d$/.test(time)) || first >= last) errors.push('Choose a first meal time earlier than your last meal time, within the same day.')
     if (!value.allergiesReviewed) errors.push('Confirm whether you have any food allergies.')
