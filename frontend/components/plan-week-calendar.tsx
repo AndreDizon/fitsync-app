@@ -86,7 +86,7 @@ export function PlanWeekCalendar({ week, day, days, timeZone, nutrition, onSelec
   const markerLabels = (date: string) => [date === todayDate ? 'Today' : '', date === startDate ? 'Plan start' : '', date === endDate ? 'Estimated end' : ''].filter(Boolean)
   const markers = (date: string) => <span className="pwc-markers">{markerLabels(date).map(label => <span key={label} data-marker={label}>{label}</span>)}</span>
 
-  return <section className="plan-week-calendar" aria-label="Weekly plan calendar">
+  return <section className="plan-week-calendar" data-view={view} aria-label="Weekly plan calendar">
     <div className="pwc-sky" aria-hidden="true">
       <svg viewBox="0 0 900 360" preserveAspectRatio="xMaxYMid slice">
         <g fill="currentColor">
@@ -121,9 +121,13 @@ export function PlanWeekCalendar({ week, day, days, timeZone, nutrition, onSelec
         </button>
       })}
     </nav> : <div className="pwc-plan-view">
+      <div className="pwc-plan-toolbar">
       <div className="pwc-calendar-jumps" role="group" aria-label="Jump to calendar marker"><button type="button" aria-pressed={selectedDate === todayDate} onClick={() => jump(localToday())}>{selectedDate === todayDate && <Check size={15} aria-hidden="true" />}Today</button>{startDate && <button type="button" aria-pressed={inRange(startDate) && selectedDate === startDate} disabled={!inRange(startDate)} title={!inRange(startDate) ? 'The start date is outside the remaining plan dates' : undefined} onClick={() => jump(startDate)}>{inRange(startDate) && selectedDate === startDate && <Check size={15} aria-hidden="true" />}Plan start</button>}{endDate && <button type="button" aria-pressed={inRange(endDate) && selectedDate === endDate} disabled={!inRange(endDate)} onClick={() => jump(endDate)}>{inRange(endDate) && selectedDate === endDate && <Check size={15} aria-hidden="true" />}Estimated end</button>}</div>
       <label className="pwc-month-picker"><span>Browse month</span><input type="month" min={firstMonth} max={lastMonth < firstMonth ? firstMonth : lastMonth} value={boundedAnchor} onChange={event => { const value = event.target.value; if (validWorkoutDate(value + '-01') && value >= firstMonth && value <= lastMonth) { setAnchor(value) } }} /></label>
+      </div>
+      <details className="pwc-calendar-guide"><summary>Calendar guide <span>{timeZone}</span></summary>
       <p className="pwc-calendar-note">{startDate ? 'Plan starts ' + new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(startDate + 'T12:00:00Z')) + '. ' : 'Set a workout start date in planning preferences to show the start marker. '}{endDate ? planningRange?.basis === 'review' ? 'The end marker is your four-week draft planning boundary, not a target-weight prediction.' : 'The end marker is your target-weight scenario and draft planning boundary, not a guaranteed goal date.' : 'No estimated end date is available, so only today through the start date is shown.'} Dates follow {timeZone}. Saved dates load when you browse a month. Grey cards have no selectable plan.</p>
+      </details>
       {rangeEnd < todayDate && <p className="pwc-calendar-note" role="status">Your estimated end date has passed. Update your planning preferences to show a new range.</p>}
       {calendarError && <p className="pwc-calendar-note" role="status">{calendarError} <button type="button" onClick={() => setRetry(value => value + 1)}>Retry dates</button></p>}
       <div className="pwc-months" data-revision={calendarRevision}>{Array.from({ length: monthCount }, (_, index) => {

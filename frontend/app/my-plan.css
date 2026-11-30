@@ -34,3 +34,10 @@
 .my-plan-recovery small{display:block;max-width:540px;margin-top:20px;padding-top:16px;border-top:1px solid #cabeD74d;line-height:1.6;color:#70667d}
 .my-plan-recovery img{width:clamp(150px,23vw,240px);height:auto;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 12px 9px #67517622)}
 @media(max-width:500px){.my-plan-recovery{margin-top:20px;padding:24px;flex-direction:column;gap:20px}.my-plan-recovery img{width:160px}.my-plan-recovery:before{width:220px;height:220px;top:auto;bottom:-80px;right:-50px;transform:none}}
+
+/* Keep the final task, cooldown and reference note as distinct, close groups. */
+.my-plan-task-groups>.my-plan-preparation{margin:24px 0 0}
+.my-plan-task-groups>.workout-technique-notes{margin:16px 0 0}
+.my-plan-task-groups>.workout-technique-notes summary{padding-block:4px}
+.app-shell[data-section='plans'] .my-plan-todo:has(>.my-plan-task-groups>.workout-technique-notes){padding-bottom:24px}
+@media(max-width:600px){.my-plan-task-groups>.my-plan-preparation{margin-top:20px}.my-plan-task-groups>.workout-technique-notes{margin-top:12px}.app-shell[data-section='plans'] .my-plan-todo:has(>.my-plan-task-groups>.workout-technique-notes){padding-bottom:20px}}

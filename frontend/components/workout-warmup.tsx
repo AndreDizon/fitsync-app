@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { requiredPreparation, defaultStretchId, stretchingExercises, stretchingSource, stretchingTime, warmupExercises, warmupSource } from '../../shared/workout-warmup'
 import type { SessionPreparation } from '../../shared/daily-plans'
 import { durationLabel } from '@/lib/exercise-guidance'
-import { Activity, StretchHorizontal, BookOpen, ArrowRight, Dumbbell, ChevronDown } from 'lucide-react'
+import { Activity, StretchHorizontal, ArrowRight, Dumbbell } from 'lucide-react'
 import '@/app/workout-warmup.css'
 
 export function WorkoutWarmup({ startTime, machines = false, preparation, adjustments = [], busy = false, onChange, onView }: { startTime?: string; machines?: boolean; preparation?: SessionPreparation; adjustments?: string[]; busy?: boolean; onChange?: (preparation: SessionPreparation) => void; onView: (id: string) => void }) {
@@ -53,6 +53,10 @@ export function WorkoutWarmup({ startTime, machines = false, preparation, adjust
     </section>
     </div>
     <div className="workout-ready-step"><span>3</span><Dumbbell size={20} aria-hidden="true"/><div><strong>Start your workout{plan?` at ${displayTime(startTime!)}`:''}</strong><p>Your exercise cards come next.</p></div></div>
-    <footer className="workout-preparation-footer"><details><summary><BookOpen size={18} aria-hidden="true"/>Technique, timing & sources<ChevronDown size={18} aria-hidden="true"/></summary><div><p><strong>Moving or holding?</strong> Moving stretches (dynamic) gently practise a movement. Our five stretches use holds (static) for flexibility. Do these with warm muscles; after training is a good time.</p>{plan && <small>Warm-up and stretching happen before the workout start shown above. They are counted once in your total session. Longer preparation starts earlier and may extend your original time budget.</small>}<div className="workout-preparation-sources"><span>Read the guidance:</span><a href={warmupSource.url} target="_blank" rel="noreferrer">American Heart Association</a><a href={stretchingSource.url} target="_blank" rel="noreferrer">Mayo Clinic</a></div></div></details></footer>
+
   </section>
+}
+
+export function WorkoutTechniqueNotes() {
+  return <details className="my-plan-method workout-technique-notes"><summary>Technique, timing &amp; sources</summary><p>Warm up gradually before exercise. Stretch gently with warm muscles, breathe normally and stop if you feel pain. Moving stretches practise a movement; the library's held stretches support flexibility and can also be done after training.</p><p>Warm-up and stretching are counted once in your total session and take place before the workout start time. Longer preparation starts earlier and may extend your time budget. The final exercise includes cooldown time when listed.</p><a href={warmupSource.url} target="_blank" rel="noreferrer">American Heart Association</a> &middot; <a href={stretchingSource.url} target="_blank" rel="noreferrer">Mayo Clinic</a></details>
 }
