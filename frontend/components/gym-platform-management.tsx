@@ -35,11 +35,22 @@ function PlatformAdministrators() {
  const confirm=useConfirmation()
  const [admins,setAdmins]=useState<Administrator[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[version,setVersion]=useState(0),[loading,setLoading]=useState(true)
  useEffect(()=>{const abort=new AbortController();setLoading(true);verification<{admins:Administrator[]}>('admins',{},abort.signal).then(data=>{if(!abort.signal.aborted)setAdmins(data.admins)}).catch(e=>{if(!abort.signal.aborted)setError(e.message)}).finally(()=>{if(!abort.signal.aborted)setLoading(false)});return()=>abort.abort()},[version])
- async function change(action:string,value:string) {
-  if(busy)return
-  if(!await confirm({title:'Remove platform administrator?',message:value+' will lose platform administrator permissions. Their FitSync account and gym roles will stay unchanged.',confirmLabel:'Remove admin',destructive:true}))return
+ async function change(action:'add_admin'|'remove_admin',value:string) {
+  if(busy)return false
+  const adding=action==='add_admin'
+  if(!await confirm(adding ? {
+   title:'Appoint platform administrator?',
+   message:value+' will be able to review gym owner evidence, approve or reject requests, revoke gym creation access, and create gyms.',
+   confirmLabel:'Add admin',
+  } : {
+   title:'Remove platform administrator?',
+   message:value+' will lose platform administrator permissions. Their FitSync account and gym roles will stay unchanged.',
+   confirmLabel:'Remove admin',
+   destructive:true,
+  }))return false
   setBusy(true);setError('');setNotice('')
-  try{await verification(action,{email:value});setNotice('Administrator access updated.');setVersion(v=>v+1)}catch(e){setError((e as Error).message)}finally{setBusy(false)}
+  try{await verification(action,{email:value});setNotice(adding?value+' has platform administrator access.':'Administrator access removed.');setVersion(v=>v+1);return true}
+  catch(e){setError((e as Error).message);return false}finally{setBusy(false)}
  }
  return <section className="gov-review gov-management-section" aria-label="Platform administrator access">
   {error&&<p role="alert" className="gg-feedback gg-error">{error}</p>}{notice&&<p role="status" className="gg-feedback">{notice}</p>}

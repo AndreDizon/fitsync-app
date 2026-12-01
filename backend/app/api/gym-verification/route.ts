@@ -69,7 +69,13 @@ export async function POST(request: Request) {
  const parsed = await readPlaylistBody(request)
  if (parsed.response) return parsed.response
  const body = parsed.value as { action?: string; doc?: unknown } | null
- if (!body || !['review', 'remove_admin', 'delete_gym'].includes(body.action || '') || !body.doc || typeof body.doc !== 'object' || Array.isArray(body.doc)) return json({ error: 'Invalid verification action.' }, 400)
+ if (!body || !['review', 'add_admin', 'remove_admin', 'delete_gym'].includes(body.action || '') || !body.doc || typeof body.doc !== 'object' || Array.isArray(body.doc)) return json({ error: 'Invalid verification action.' }, 400)
+ if (body.action === 'add_admin') {
+  const result = await auth.client!.rpc('gym_appoint_platform_admin', { doc: body.doc })
+  if (result.error?.code === 'PGRST202') return json({ error: 'Apply the platform administrator appointment migration to enable this action.' }, 503)
+  if (result.error) return failure(result.error.message, result.error.code)
+  return json(result.data)
+ }
  const result = await auth.client!.rpc(body.action === 'delete_gym' ? 'gym_platform_management' : 'gym_owner_verification', { action: body.action, doc: body.doc })
  if (result.error) return failure(result.error.message, result.error.code)
  return json(result.data)

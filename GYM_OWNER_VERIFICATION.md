@@ -46,7 +46,7 @@ The lobby's administrator card opens a separate workspace. **Back to gyms** retu
 Run [20261201_gym_platform_management.sql](backend/migrations/20261201_gym_platform_management.sql) **after** the owner-verification migration to enable the new root controls. Deploy the frontend and backend together. This migration adds an audited root-only RPC; it does not remove existing accounts, gyms or memberships during setup.
 
 - **Owner requests:** available to platform admins and the root; review evidence, approve/reject requests and revoke future creation access.
-- **Manage admins:** root only; remove platform-administrator permissions. The root account is protected, and gym roles remain unchanged.
+- **Manage admins:** the root administrator can appoint and remove platform administrators. The root account is protected, and gym membership roles remain unchanged.
 - **Gym owners:** root only; permanently delete a gym and its related records. Requires the current gym name, a reason and a final confirmation. Personal FitSync accounts and other gyms remain intact.
 
 Every table has a UTC date filter and bottom pagination (10 records per page). Gym deletions record the actor, affected user, gym ID/name and reason in the private verification audit. Root-only authorization runs inside PostgreSQL for listing and mutations, including direct RPC calls. The root account cannot lose its administrator role through these controls.
@@ -54,3 +54,5 @@ Every table has a UTC date filter and bottom pagination (10 records per page). G
 ## Restricted root-management scope
 
 For existing installations, run [20261201_gym_platform_management_scope.sql](backend/migrations/20261201_gym_platform_management_scope.sql) after the two earlier verification/management migrations. This update removes individual membership listing/removal and admin appointment from the platform RPCs. Setup does not delete any records. Root management supports admin demotion and deletion of an owner?s selected gym; owner verification remains available. Deploy the frontend and backend together.
+
+Apply [20261201_gym_platform_role_appointment.sql](backend/migrations/20261201_gym_platform_role_appointment.sql) after the scope migration to enable **Add admin**. The root administrator enters the email of an existing verified FitSync account. The new administrator receives the existing platform role for reviewing gym owner requests, and the appointment is recorded in the private audit.

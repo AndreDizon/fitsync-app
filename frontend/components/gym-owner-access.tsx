@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowRight, FileCheck2, ShieldCheck, ExternalLink, RefreshCw } from 'lucide-react'
+import { ArrowRight, FileCheck2, ShieldCheck, ExternalLink, RefreshCw, UserPlus } from 'lucide-react'
 import { AdminModal } from './gym-admin-primitives'
 import { HistoryDateFilter, HistoryPagination } from './gym-history-filter'
 import '@/app/gym-owner-access.css'
@@ -112,11 +112,23 @@ export function OwnerReview() {
  </>
 }
 
-export function AdminRoles({admins,busy,onChange}:{admins:Administrator[];busy:boolean;onChange:(action:string,email:string)=>Promise<void>}) {
+export function AdminRoles({admins,busy,onChange}:{admins:Administrator[];busy:boolean;onChange:(action:'add_admin'|'remove_admin',email:string)=>Promise<boolean>}) {
  const [range,setRange]=useState({from:'',to:''}),[page,setPage]=useState(0)
+ const [email,setEmail]=useState('')
  const filtered=admins.filter(row=>(!range.from||row.created_at.slice(0,10)>=range.from)&&(!range.to||row.created_at.slice(0,10)<=range.to))
  const currentPage=Math.min(page,Math.max(0,Math.ceil(filtered.length/10)-1))
- return <section className="gov-roles"><h3>Platform administrators</h3><p>Only you, the root administrator, can remove platform administrator access. Gym owner approvals are managed in Owner requests.</p>
+ return <section className="gov-roles"><h3>Platform administrators</h3><p>Platform administrators review gym owner requests. Only the root administrator can add or remove administrators.</p>
+  <form className="gov-form" onSubmit={async e=>{
+   e.preventDefault()
+   if(await onChange('add_admin',email.trim())){
+    setEmail('')
+    setRange({from:'',to:''})
+    setPage(0)
+   }
+  }}><fieldset disabled={busy}>
+   <label>Verified FitSync account email<input type="email" autoComplete="off" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label>
+   <div className="gg-actions"><button className="gg-primary" type="submit" disabled={!email.trim()}><UserPlus size={17} aria-hidden="true"/>Add admin</button></div>
+  </fieldset></form>
   <HistoryDateFilter label="Appointed date" zone="UTC" value={range} onChange={value=>{setRange(value);setPage(0)}}/>
   <div className="gov-table" role="region" aria-label="Platform administrators" tabIndex={0}><table><thead><tr><th>Account</th><th>Role</th><th>Appointed</th><th>Actions</th></tr></thead><tbody>{filtered.slice(currentPage*10,currentPage*10+10).map(row=><tr key={row.user_id}><td>{row.email}</td><td>{row.is_root?'Root admin':'Admin'}</td><td>{date(row.created_at)}</td><td>{row.is_root?'Protected':<button type="button" disabled={busy} onClick={()=>void onChange('remove_admin',row.email)}>Remove admin</button>}</td></tr>)}{!filtered.length&&<tr><td colSpan={4}>No administrators match these dates.</td></tr>}</tbody></table></div>
   <HistoryPagination page={currentPage} total={filtered.length} pageSize={10} onChange={setPage} label="Administrator pages" previousLabel="Previous" nextLabel="Next" always/>
