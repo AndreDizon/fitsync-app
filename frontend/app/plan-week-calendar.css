@@ -83,10 +83,7 @@
 .app-shell .pwc-view-control select{min-height:46px;max-width:100%;padding:11px 36px 11px 15px;border:1px solid #bfa32c;border-radius:9px;background:#ffdf32;color:#332b19;font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:inset 0 2px 2px #ffffff90,0 3px 6px #00000012}
 .pwc-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .app-shell .pwc-markers{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:14px;font-size:9px;font-weight:700;line-height:1.3;max-width:100%}
-.app-shell .pwc-markers>span{padding:2px 5px;border-radius:4px;background:#fff4be;color:#654f18}
-.app-shell .pwc-markers>[data-marker='Today']{background:#ffdf32;color:#332b19}
-.app-shell .pwc-markers>[data-marker='Plan start']{background:#dcecfb;color:#214e74}
-.app-shell .pwc-markers>[data-marker='Estimated end']{background:#eee1f7;color:#603478}
+.app-shell .pwc-markers>span{padding:0;background:transparent;color:inherit}
 .app-shell .pwc-plan-view{padding:20px 24px 0}
 .app-shell .pwc-calendar-jumps{display:flex;flex-wrap:wrap;gap:8px}
 .app-shell .pwc-calendar-jumps button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 14px;background:#f4f8ff;color:#293e59;border:1px solid #c3d5ed;border-radius:8px;font-size:12px;font-weight:650;cursor:pointer}
@@ -118,7 +115,7 @@
  .app-shell .pwc-month-weekdays,.app-shell .pwc-month-days{gap:4px}
  .app-shell .pwc-month-days .pwc-day{min-height:78px;padding:9px 1px 7px;gap:6px}
  .app-shell .pwc-month-days .pwc-date{font-size:22px}
- .app-shell .pwc-markers{font-size:8px;gap:2px}.app-shell .pwc-markers>span{padding:2px 2px;overflow-wrap:anywhere}
+ .app-shell .pwc-markers{font-size:8px;gap:2px}.app-shell .pwc-markers>span{overflow-wrap:anywhere}
 }
 @media(max-width:380px){.app-shell .pwc-plan-view{padding-inline:10px}.app-shell .pwc-month-weekdays,.app-shell .pwc-month-days{gap:2px}.app-shell .pwc-month-days .pwc-date{font-size:20px}.app-shell .pwc-month-days .pwc-day{min-height:74px}}
 .app-shell .pwc-day[data-unplanned=true],
@@ -127,7 +124,7 @@
 .app-shell .pwc-day[data-unplanned=true][aria-pressed=true]{background:#e7e8e8!important;border-color:#c7cccf!important;color:#596168!important;box-shadow:none!important;cursor:default;opacity:1;transform:none!important}
 .app-shell .pwc-day[data-unplanned=true] .pwc-weekday,
 .app-shell .pwc-day[data-unplanned=true] .pwc-day-status{background:transparent!important;color:#596168!important}
-.app-shell .pwc-day[data-unplanned=true] .pwc-markers>span{background:#d4d9dc!important;color:#39464e!important}
+.app-shell .pwc-day[data-unplanned=true] .pwc-markers>span{background:transparent;color:#39464e}
 
 /* Monthly browsing uses a denser grid while retaining the weekly sky theme. */
 .app-shell .plan-week-calendar[data-view=plan] .pwc-heading{min-height:0;padding:20px 24px 16px}

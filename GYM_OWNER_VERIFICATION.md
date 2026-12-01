@@ -7,7 +7,7 @@ Gym creation now requires approved ownership evidence. Anyone can still join gym
 1. Sign up and verify the FitSync account `cardizon.student@ua.edu.ph` first.
 2. In Supabase SQL Editor, run [20261201_gym_owner_verification.sql](backend/migrations/20261201_gym_owner_verification.sql) after the gym v14 migration. The migration stops without changing anything if the verified root account is missing.
 3. Deploy the accompanying frontend and backend changes together. No new environment variables are required. The existing account-deletion service-role configuration remains necessary.
-4. Sign in with the root account, open Social → Gyms, and expand **Owner verification & access**.
+4. Sign in with the root account, open Social → Gyms, and choose **Open management** in **Owner verification & access**.
 
 The root account is bound to its verified Supabase Auth user ID during setup. Editing profile metadata or changing another account’s displayed email cannot grant this role. Only the root can appoint or remove other platform administrators. If that Auth account is deleted, restoring root access requires a trusted database administrator; the UI cannot replace it.
 
@@ -18,7 +18,7 @@ The root account is bound to its verified Supabase Auth user ID during setup. Ed
 | Signed-in user | Join gyms; submit business evidence; see their own review status |
 | Verified gym owner | Create multiple gyms after approval |
 | Platform admin | Review private evidence, approve/reject requests, revoke future creation access, create gyms |
-| Root admin | All platform-admin permissions, plus appoint/remove platform admins |
+| Root admin | All platform-admin permissions, plus appoint/remove platform admins, remove gym memberships and delete gym communities |
 
 These roles are separate from each gym’s admin, staff and member roles. Verification does not promote anyone inside an existing gym.
 
@@ -38,3 +38,15 @@ Approval is a manual administrative decision, not automatic verification against
 - Until the migration is installed, creation controls fail closed and explain the missing setup. Existing gym use remains available.
 
 The migration and application changes must both be deployed before this flow is active in production.
+
+## Dedicated management workspace
+
+The lobby's administrator card opens a separate workspace. **Back to gyms** returns to gym selection. The lobby and its joining/creation controls are hidden while this workspace is open.
+
+Run [20261201_gym_platform_management.sql](backend/migrations/20261201_gym_platform_management.sql) **after** the owner-verification migration to enable the new root controls. Deploy the frontend and backend together. This migration adds an audited root-only RPC; it does not remove existing accounts, gyms or memberships during setup.
+
+- **Owner requests:** available to platform admins and the root; review evidence, approve/reject requests and revoke future creation access.
+- **User management:** root only; appoint/remove platform administrator permissions and remove a selected user's membership from a selected gym. Removing platform access leaves gym roles unchanged. Removing a gym membership leaves the user's account and other gym memberships intact; existing gym departure triggers cancel active coverage while retaining recorded financial history. A gym owner cannot be removed until ownership is transferred, or the gym is deleted.
+- **Gym communities:** root only; permanently delete a gym and its related records. Requires the current gym name, a reason and a final confirmation. Personal FitSync accounts and other gyms remain intact.
+
+Every table has a UTC date filter and bottom pagination (10 records per page). Membership removals and gym deletions record the actor, affected user, gym ID/name and reason in the private verification audit. Root-only authorization runs inside PostgreSQL for listing and mutations, including direct RPC calls. The root account cannot lose its administrator role through these controls.

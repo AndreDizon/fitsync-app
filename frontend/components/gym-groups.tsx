@@ -6,6 +6,7 @@ import { usePlanAccount } from '@/lib/playlist-account'
 import { useConfirmation } from './confirm-dialog'
 import { AdminModal } from './gym-admin-primitives'
 import { GymOwnerAccess } from './gym-owner-access'
+import { GymPlatformManagement } from './gym-platform-management'
 import { GymAdminSettings } from './gym-admin-settings'
 import { GymCommunityTools } from './gym-community-tools'
 import { gymRequest, type Gym, type GymMembership as Membership, type GymTab } from '@/lib/gym-groups'
@@ -39,6 +40,7 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
   const owner=usePlanAccount(),confirm=useConfirmation()
   const [createOpen,setCreateOpen]=useState(false)
   const [canCreateGym,setCanCreateGym]=useState(false)
+  const [platformOpen,setPlatformOpen]=useState(false)
   const [selectedGym,setSelectedGym]=useState<string>(expectedGymId||'directory')
   const [mine,setMine]=useState<Membership|null>(null),[gyms,setGyms]=useState<Gym[]>([]),[total,setTotal]=useState(0)
   const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
@@ -51,7 +53,7 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
   const visibleMembers=(mine?.members||[]).filter(m=>m.username.toLowerCase().includes(memberSearch.trim().toLowerCase())&&(memberRole==='all'||m.role===memberRole))
   const currentMemberPage=Math.min(memberPage,Math.max(0,Math.ceil(visibleMembers.length/10)-1))
   const generation=useRef(0)
-  useEffect(()=>{setSelectedGym(expectedGymId||'directory');setMine(null);setCanCreateGym(false);setCreateOpen(false)},[owner,expectedGymId])
+  useEffect(()=>{setSelectedGym(expectedGymId||'directory');setMine(null);setCanCreateGym(false);setCreateOpen(false);setPlatformOpen(false)},[owner,expectedGymId])
   useEffect(()=>{
     const supported=(Intl as typeof Intl & {supportedValuesOf?:(key:string)=>string[]}).supportedValuesOf?.('timeZone')||['Asia/Manila','UTC','Asia/Tokyo','Europe/London','America/New_York','Australia/Sydney']
     setTimeZones([...new Set([...supported,'Asia/Manila','UTC',timeZone])].sort())
@@ -95,6 +97,7 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
   const gym=mine?.gym,admin=mine?.role==='admin',locked=busy||loading
   const joiningOptions=<div className="gg-field"><label htmlFor="gym-join-mode">Join membership status</label><select id="gym-join-mode" value={joinMode} onChange={event=>setJoinMode(event.target.value as typeof joinMode)}><option value="open">Open — join immediately</option><option value="approval">Approval required — review requests</option><option value="invite">Invite only — join code needed</option>{mine?.role==='admin'&&<option value="closed">Closed to new memberships</option>}</select></div>
   const timeZoneField=<div className="gg-field"><label htmlFor="gym-time-zone">Gym session time zone</label><select id="gym-time-zone" value={timeZone} onChange={event=>setTimeZone(event.target.value)} aria-describedby="gym-time-zone-help">{timeZones.map(zone=><option key={zone} value={zone}>{zone==='Asia/Manila'?'Asia/Manila — Philippine time (UTC+08:00)':zone.replaceAll('_',' ')}</option>)}</select><p id="gym-time-zone-help" className="gg-small">Use the gym’s local time for scheduling and viewing sessions. Existing sessions keep their scheduled moment if this changes.</p></div>
+  if(platformOpen)return <GymPlatformManagement key={owner} onBack={()=>{setPlatformOpen(false);setVersion(v=>v+1);requestAnimationFrame(()=>{document.getElementById('gym-workspace-title')?.focus({preventScroll:true});document.getElementById('gym-workspace-title')?.scrollIntoView({block:'start',behavior:'instant'})})}}/>
   return <section className={`sc-gyms ${!gym ? 'gg-selection-editorial' : ''}`} aria-labelledby="gym-workspace-title">
     <button className="gg-back" type="button" disabled={busy} onClick={()=>{if(selectedGym!=='directory')openGym('directory');else onBack()}}><ArrowLeft size={17}/>{selectedGym!=='directory'?'Back to gyms':'Back to community'}</button>
     <header className="gg-heading"><div><h2 id="gym-workspace-title" tabIndex={-1}>{gym?gym.name:selectedGym==='directory'?'Your gyms':'Loading your gym'}</h2><p>{gym?`${admin?'Gym admin':mine?.role==='staff'?'Staff':'Gym member'} | ${mine?.members.length||0}/100 members | ${gym.time_zone||'Asia/Manila'}`:'Open one of your gyms, join another community or create your own.'}</p></div>{owner&&!admin&&<button type="button" disabled={locked} onClick={()=>setVersion(n=>n+1)} aria-label="Refresh gyms" title="Refresh gyms"><RefreshCw size={17}/></button>}</header>
@@ -116,7 +119,7 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
       </GymRequestContext.Provider>:!loading&&mine?<>
         <section className="gg-my-gyms gg-selection-section gg-select-own" aria-labelledby="your-gyms-title"><header className="gg-selection-heading"><span className="gg-selection-icon"><Building2 size={22} aria-hidden="true"/></span><div><h3 id="your-gyms-title">Your gym memberships</h3><p>Open a gym to see your plan, attendance and team.</p></div><span className="gg-selection-count" aria-label={`${mine.memberships?.length||0} memberships`}>{mine.memberships?.length||0}</span></header><div className="gg-memberships-layout"><div className="gg-memberships-content">{mine.memberships?.length?<div className="gg-my-gyms-list">{mine.memberships.map(item=><button type="button" key={item.id} disabled={locked} onClick={()=>openGym(item.id)}><span className="gg-my-gym-icon"><Building2 size={22} aria-hidden="true"/></span><span><strong>{item.name}</strong><small className={`gg-membership-role gg-role-${item.role}`}>{item.role==='admin'?'Gym admin':item.role==='staff'?'Staff':'Gym member'}</small></span><ArrowRight size={18} aria-hidden="true"/></button>)}</div>:<p className="gg-selection-empty">Your joined and created gyms will appear here. Join or create a gym below to get started.</p>}</div><figure className="gg-memberships-photo"><img src="/article-photos/strength.webp" alt="" width={800} height={500}/><figcaption>Find your rhythm.<br/>Bring your people.</figcaption></figure></div></section>
         {(mine.pendingRequests||[]).map(request=><div key={request.gym_id} className="gg-feedback gg-pending" role="status"><div><strong>Waiting for {request.name}</strong><p>The gym team is reviewing your join request.</p></div><button type="button" disabled={locked} onClick={()=>void act('cancel_request',{gymId:request.gym_id},'Join request cancelled.')}>Cancel request</button></div>)}
-        <GymOwnerAccess key={owner} onPermission={setCanCreateGym}/>
+        <GymOwnerAccess key={owner} onPermission={setCanCreateGym} onOpenManagement={()=>setPlatformOpen(true)}/>
         <section className="gg-selection-section gg-select-access" aria-labelledby="gym-access-title"><header className="gg-selection-heading"><span className="gg-selection-icon"><Plus size={22} aria-hidden="true"/></span><div><h3 id="gym-access-title">Join or create a gym</h3><p>Enter a code from your gym, or start your own community.</p></div></header>
         <div className="gg-entry"><form onSubmit={event=>{event.preventDefault();void act('join',{code:code.trim()},'You joined the gym.')}}><h4>Have a join code?</h4><p className="gg-entry-note">Use the 10-character code shared by your gym.</p><fieldset disabled={locked}><label htmlFor="gym-join-code">Gym code<input id="gym-join-code" required minLength={10} maxLength={10} autoCapitalize="characters" spellCheck={false} value={code} onChange={event=>setCode(event.target.value.toUpperCase())} placeholder="10-character code"/></label><button className="gg-primary" type="submit">Join gym</button></fieldset></form>
           <div className="gg-create-launch"><div className="gg-create-launch-heading"><Users size={26} aria-hidden="true"/><h4>Create a gym</h4></div><p>Verified owners can create a gym and manage its members, plans and attendance.</p><button type="button" className="gg-primary" disabled={locked||!canCreateGym} onClick={()=>setCreateOpen(true)}><Plus size={16} aria-hidden="true"/>Create gym</button></div></div></section>

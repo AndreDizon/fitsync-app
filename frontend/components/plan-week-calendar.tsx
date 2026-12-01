@@ -117,7 +117,6 @@ export function PlanWeekCalendar({ week, day, days, timeZone, nutrition, onSelec
           <span className="pwc-date">{dates[index].getUTCDate()}{complete && <Check size={12} className="pwc-complete" aria-hidden="true" />}</span>
           <span className="pwc-day-status">{status(entry)}</span>
           {markers(shiftDate(week, index))}
-          {entry.rest && !markerLabels(shiftDate(week, index)).length && <span className="pwc-current-marker">Rest</span>}
         </button>
       })}
     </nav> : <div className="pwc-plan-view">

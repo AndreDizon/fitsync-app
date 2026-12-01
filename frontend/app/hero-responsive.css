@@ -1,3 +1,4 @@
+/* Full desktop heroes fit from 900px; compact compositions are reserved for narrower views. */
 /* Keep the desktop composition intact; tablet and phone layouts are defined below. */
 
   .theme-default .home-page { padding-top: 0; }
@@ -195,7 +196,7 @@
   .theme-default .my-plan-todo,
   .theme-default .my-plan-water { margin-top: 18px; }
 }
-@media (min-width: 768px) and (max-width: 900px) {
+@media (768px <= width < 900px) {
   .theme-default .plan-hero-frame {
     height: auto;
     min-height: 0;
@@ -399,7 +400,7 @@
   }
 }
 
-@media (min-width: 768px) and (width < 1025px) {
+@media (min-width: 768px) and (width < 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-with-mascot,
   .theme-default .plan-workspace .plan-hero-frame,
   .theme-default .social-flow .social-hero-frame,
@@ -1065,25 +1066,7 @@
   }
 }
 
-@media (min-width: 900px) and (width < 1025px) {
-  .theme-default .home-page .home-greeting-frame .home-card-art,
-  .theme-default .plan-workspace .plans-mascot-hero .plan-mode-art,
-  .theme-default .social-flow .social-hero-card .social-card-art,
-  .theme-default .progress-workspace .pr-hero .progress-card-art {
-    left: 75%;
-    right: auto;
-    transform: translate(-50%, -50%);
-  }
 
-  .theme-default .home-page .home-greeting-frame .greeting-copy :is(.eyebrow, h1, .muted),
-  .theme-default .plans-mascot-hero .plan-hero-copy,
-  .theme-default .social-hero-card .social-intro,
-  .theme-default .progress-workspace .pr-hero-copy,
-  .theme-default .progress-workspace .pr-hero aside {
-    width: 56%;
-    max-width: 56%;
-  }
-}
 
 @media (width < 381px) {
   .theme-default .home-page .home-greeting-frame .greeting-with-mascot,
@@ -1140,14 +1123,14 @@
   }
 }
 
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default .social-flow .social-hero-frame {
     padding-top: 0;
     padding-bottom: 0;
   }
 }
 
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default .progress-workspace .pr-hero .pr-streak-card {
     display: none;
   }
@@ -1204,7 +1187,7 @@
   }
 }
 
-@media (min-width: 768px) and (width < 1025px) {
+@media (min-width: 768px) and (width < 900px) {
   .theme-default .progress-workspace .pr-tabs-bar {
     width: 620px;
     margin-left: calc(-1 * var(--page-gutter));
@@ -1217,7 +1200,7 @@
   }
 }
 
-@media (min-width: 1025px) {
+@media (min-width: 900px) {
   .theme-default .progress-workspace .pr-tabs-bar {
     width: min(calc(70cqw + var(--page-gutter)), 780px);
     margin-left: calc(-1 * var(--page-gutter));
@@ -1235,7 +1218,7 @@
   pointer-events: none;
 }
 
-@media (min-width: 1025px) {
+@media (min-width: 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-copy {
     top: 5cqw;
     bottom: 0;
@@ -1317,7 +1300,7 @@
 
 
 /* Shared compact hero typography. Keep controls and artwork page-specific. */
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default :is(.home-greeting-frame, .plan-workspace, .social-flow, .progress-workspace) {
     --hero-copy-inset: clamp(18px, 3cqw, 28px);
     --hero-heading-size: clamp(21px, 4.1cqw, 38px);
@@ -1410,7 +1393,7 @@
   }
 }
 
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-copy :is(.greeting-salutation, .greeting-progress),
   .theme-default .plan-workspace .plans-mascot-hero .plan-title-highlight,
   .theme-default .social-flow .social-hero-card .plan-title-highlight,
@@ -1423,7 +1406,7 @@
 
 /* Compact hero content: a tighter composition with an editorial detail strip. */
 .theme-default .compact-hero-detail {display: none;}
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-copy,
   .theme-default .plan-workspace .plans-mascot-hero,
   .theme-default .social-flow .social-hero-card,
@@ -1460,7 +1443,7 @@
   .theme-default .social-flow .social-hero-card .social-card-art,
   .theme-default .progress-workspace .pr-hero .progress-card-art {top: calc(50% - 12px);}
 }
-@media (768px <= width < 1025px) {
+@media (768px <= width < 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-copy,
   .theme-default .plan-workspace .plans-mascot-hero,
   .theme-default .social-flow .social-hero-card,
@@ -1482,7 +1465,7 @@
 }
 
 /* A compact date toolbar within the tablet hero. */
-@media (768px <= width < 1025px) {
+@media (768px <= width < 900px) {
   .theme-default .social-flow .social-hero-card .social-date-filter {
     padding: 5px 8px;
     gap: 8px;
@@ -1508,7 +1491,7 @@
 }
 
 /* Uniform compact hero finish, shared with the Home greeting card. */
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-copy::before,
   .theme-default .plan-workspace .plans-mascot-hero,
   .theme-default .social-flow .social-hero-card,
@@ -1526,16 +1509,12 @@
 }
 
 /* Face the compact Social phone artwork toward the copy. */
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default .social-flow .social-hero-card .social-card-art {
     transform: translateY(-50%) scaleX(-1);
   }
 }
-@media (900px <= width < 1025px) {
-  .theme-default .social-flow .social-hero-card .social-card-art {
-    transform: translate(-50%, -50%) scaleX(-1);
-  }
-}
+
 
 /* No mascot halo where compact artwork is hidden. */
 @media (width < 381px) {
@@ -1566,7 +1545,7 @@
 }
 
 /* Center compact Plans artwork in the available right-hand area. */
-@media (540px <= width < 1025px) {
+@media (540px <= width < 900px) {
   .theme-default .plan-workspace .plans-mascot-hero .plan-mode-art {
     left: 75%;
     right: auto;
@@ -1576,7 +1555,7 @@
 }
 
 /* Share the right-hand artwork alignment across compact heroes. */
-@media (540px <= width < 1025px) {
+@media (540px <= width < 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-copy .home-card-art,
   .theme-default .progress-workspace .pr-hero .progress-card-art {
     left: 75%;
@@ -1593,7 +1572,7 @@
 }
 
 /* Keep visible compact artwork vertically centered at every compact width. */
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-copy .home-card-art,
   .theme-default .plan-workspace .plans-mascot-hero .plan-mode-art,
   .theme-default .social-flow .social-hero-card .social-card-art,
@@ -1603,7 +1582,7 @@
 }
 
 /* Balance the outer top/bottom spacing of tablet Home and Social cards. */
-@media (768px <= width < 1025px) {
+@media (768px <= width < 900px) {
   .theme-default .home-page .home-greeting-frame .greeting-copy,
   .theme-default .social-flow .social-hero-card {
     height: 260px;
@@ -1621,7 +1600,7 @@
   font: inherit;
   letter-spacing: inherit;
 }
-@media (width < 1025px) {
+@media (width < 900px) {
   .theme-default .progress-workspace .pr-hero-copy h1 > .plan-title-highlight {
     -webkit-text-stroke-width: clamp(.5px, .09cqw, .85px);
   }
@@ -1632,14 +1611,17 @@
 .theme-default .social-flow .social-hero-card .social-intro h1{font-size:5.4cqw;line-height:1.15;margin:2cqw 0 2.2cqw;letter-spacing:-.045em;white-space:normal}
 .theme-default .social-flow .social-hero-card .social-intro .eyebrow{font-size:1.4cqw;letter-spacing:.1em;line-height:1.5}
 .theme-default .social-flow .social-hero-card .social-intro .intro{font:italic 400 2.3cqw/1.5 Georgia,'Times New Roman',serif;color:#5f543d;letter-spacing:-.01em;white-space:normal;max-width:32ch;margin:0}
-@media(width < 1025px){
+@media (900px <= width < 1280px) {
+ .theme-default .social-flow .social-hero-card .social-intro .intro{max-width:25ch}
+}
+@media(width < 900px){
  .theme-default .social-flow .social-hero-card .social-intro h1{font-size:var(--hero-heading-size);line-height:1.12;margin:var(--hero-copy-gap) 0}
  .theme-default .social-flow .social-hero-card .social-intro .eyebrow{font-size:var(--hero-label-size)}
  .theme-default .social-flow .social-hero-card .social-intro .intro{font-size:var(--hero-subtitle-size);line-height:1.5;max-width:min(100%,25ch)}
 }
 .theme-default .social-connection-card strong{font-size:clamp(14px,2cqw,26px);line-height:1.2;overflow-wrap:anywhere}
 /* Keep the full Plans fox on compact screens; scale its existing asset. */
-@media(width < 1025px){
+@media(width < 900px){
  .theme-default .plan-workspace .plans-mascot-hero .plan-mode-art{display:none}
  .theme-default .plan-workspace .plans-mascot-hero .plan-hero-mascot{display:block;position:absolute;z-index:1;inset:auto 1.5% 28px auto;width:36%;height:calc(100% - 44px);min-height:0;pointer-events:none}
  .theme-default .plan-workspace .plans-mascot-hero .plan-hero-mascot img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:none;filter:drop-shadow(0 5px 5px #b37a2220)}
@@ -1651,7 +1633,7 @@
  .theme-default .plan-workspace .plans-mascot-hero .plan-hero-copy{width:65%;max-width:65%}
 }
 /* Reuse the connected-earth artwork in every compact Social hero. */
-@media(width < 1025px){
+@media(width < 900px){
  .theme-default .social-flow .social-hero-card .social-card-art{display:none}
  .theme-default .social-flow .social-hero-card .social-hero-art{display:block;position:absolute;z-index:1;inset:auto 0 28px auto;width:42%;height:calc(100% - 45px);pointer-events:none}
  .theme-default .social-flow .social-hero-card .social-hero-art .social-world{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform:none;filter:drop-shadow(0 5px 6px #315b7520)}
@@ -1663,13 +1645,13 @@
  .theme-default .social-flow .social-hero-card .social-intro{width:64%;max-width:64%}
 }
 /* Align compact artwork with Home's mascot center, with optical size balance. */
-@media(381px <= width < 1025px){
+@media(381px <= width < 900px){
  .theme-default .plan-workspace .plans-mascot-hero .plan-hero-mascot,
  .theme-default .social-flow .social-hero-card .social-hero-art{left:calc(100% - clamp(12px,4vw,24px) - clamp(100px,26vw,128px) / 2);right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:36%;height:78%}
  .theme-default .social-flow .social-hero-card .social-hero-art{width:42%;height:calc(100% - 45px)}
  .theme-default .plan-workspace .plans-mascot-hero .plan-hero-mascot img{object-position:center}
 }
-@media(540px <= width < 1025px){
+@media(540px <= width < 900px){
  .theme-default .plan-workspace .plans-mascot-hero .plan-hero-mascot,
  .theme-default .social-flow .social-hero-card .social-hero-art{left:75%}
 }

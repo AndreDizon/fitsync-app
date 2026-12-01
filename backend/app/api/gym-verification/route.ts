@@ -4,7 +4,7 @@ import { readPlaylistBody } from '../../../lib/playlist-body'
 export const dynamic = 'force-dynamic'
 const bucket = 'gym-owner-evidence'
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
-const failure = (message: string, code?: string) => json({ error: code === 'PGRST202' || code === '42P01' || code === 'PGRST205' ? 'Owner verification is not configured yet. Apply the owner-verification migration.' : message }, code === 'PGRST202' || code === '42P01' || code === 'PGRST205' ? 503 : 400)
+const failure = (message: string, code?: string) => json({ error: code === 'PGRST202' || code === '42P01' || code === 'PGRST205' ? 'Gym administration is not configured yet. Apply the owner-verification and platform-management migrations.' : message }, code === 'PGRST202' || code === '42P01' || code === 'PGRST205' ? 503 : 400)
 
 export async function GET(request: Request) {
  const auth = await authenticate(request)
@@ -23,8 +23,8 @@ export async function GET(request: Request) {
   }
   return json({ documents, registrationUrl: record.data.registration_url })
  }
- if (!['status', 'list', 'admins'].includes(action)) return json({ error: 'Invalid action.' }, 400)
- const result = await auth.client!.rpc('gym_owner_verification', { action, doc: Object.fromEntries(params) })
+ if (!['status', 'list', 'admins', 'memberships', 'gyms'].includes(action)) return json({ error: 'Invalid action.' }, 400)
+ const result = await auth.client!.rpc(['memberships', 'gyms'].includes(action) ? 'gym_platform_management' : 'gym_owner_verification', { action, doc: Object.fromEntries(params) })
  if (result.error) return failure(result.error.message, result.error.code)
  return json(result.data)
 }
@@ -69,8 +69,8 @@ export async function POST(request: Request) {
  const parsed = await readPlaylistBody(request)
  if (parsed.response) return parsed.response
  const body = parsed.value as { action?: string; doc?: unknown } | null
- if (!body || !['review', 'grant_admin', 'remove_admin'].includes(body.action || '') || !body.doc || typeof body.doc !== 'object' || Array.isArray(body.doc)) return json({ error: 'Invalid verification action.' }, 400)
- const result = await auth.client!.rpc('gym_owner_verification', { action: body.action, doc: body.doc })
+ if (!body || !['review', 'grant_admin', 'remove_admin', 'remove_membership', 'delete_gym'].includes(body.action || '') || !body.doc || typeof body.doc !== 'object' || Array.isArray(body.doc)) return json({ error: 'Invalid verification action.' }, 400)
+ const result = await auth.client!.rpc(['remove_membership', 'delete_gym'].includes(body.action || '') ? 'gym_platform_management' : 'gym_owner_verification', { action: body.action, doc: body.doc })
  if (result.error) return failure(result.error.message, result.error.code)
  return json(result.data)
 }
