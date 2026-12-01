@@ -15,6 +15,9 @@ import { HistoryPagination } from './gym-history-filter'
 import { GymRequestContext } from './gym-request-context'
 import '@/app/gym-groups.css'
 
+const membershipPageSize = 3
+// The gym directory RPC returns six results per page.
+const directoryPageSize = 6
 
 export function GymGroupsCard({onOpen}:{onOpen:()=>void}){
   const features = [
@@ -45,6 +48,9 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
   const [mine,setMine]=useState<Membership|null>(null),[gyms,setGyms]=useState<Gym[]>([]),[total,setTotal]=useState(0)
   const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
   const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[page,setPage]=useState(0),[version,setVersion]=useState(0),[code,setCode]=useState('')
+  const [membershipPage,setMembershipPage]=useState(0)
+  const memberships=mine?.memberships??[]
+  const currentMembershipPage=Math.min(membershipPage,Math.max(0,Math.ceil(memberships.length/membershipPageSize)-1))
   const [name,setName]=useState(''),[description,setDescription]=useState(''),[copied,setCopied]=useState(false)
   const [welcome,setWelcome]=useState(''),[rules,setRules]=useState('')
   const [joinMode,setJoinMode]=useState<'open'|'approval'|'invite'|'closed'>('open')
@@ -53,7 +59,7 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
   const visibleMembers=(mine?.members||[]).filter(m=>m.username.toLowerCase().includes(memberSearch.trim().toLowerCase())&&(memberRole==='all'||m.role===memberRole))
   const currentMemberPage=Math.min(memberPage,Math.max(0,Math.ceil(visibleMembers.length/10)-1))
   const generation=useRef(0)
-  useEffect(()=>{setSelectedGym(expectedGymId||'directory');setMine(null);setCanCreateGym(false);setCreateOpen(false);setPlatformOpen(false)},[owner,expectedGymId])
+  useEffect(()=>{setSelectedGym(expectedGymId||'directory');setMine(null);setCanCreateGym(false);setCreateOpen(false);setPlatformOpen(false);setMembershipPage(0)},[owner,expectedGymId])
   useEffect(()=>{
     const supported=(Intl as typeof Intl & {supportedValuesOf?:(key:string)=>string[]}).supportedValuesOf?.('timeZone')||['Asia/Manila','UTC','Asia/Tokyo','Europe/London','America/New_York','Australia/Sydney']
     setTimeZones([...new Set([...supported,'Asia/Manila','UTC',timeZone])].sort())
@@ -69,7 +75,7 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
         if(run!==generation.current)return
         setMine(membership)
         if(membership.gym){setName(membership.gym.name);setDescription(membership.gym.description);setWelcome(membership.gym.welcome_message||'');setRules(membership.gym.rules||'');setJoinMode(membership.gym.join_mode||'open');setTimeZone(membership.gym.time_zone||'Asia/Manila')}
-        else{const result=await gymRequest('list',{q:query,page},signal);if(run!==generation.current)return;setGyms(result.gyms);setTotal(result.total);if(page>0&&page*6>=result.total)setPage(Math.max(0,Math.ceil(result.total/6)-1))}
+        else{const result=await gymRequest('list',{q:query,page},signal);if(run!==generation.current)return;setGyms(result.gyms);setTotal(result.total);if(page>0&&page*directoryPageSize>=result.total)setPage(Math.max(0,Math.ceil(result.total/directoryPageSize)-1))}
       }catch(e){if(!abort.signal.aborted&&run===generation.current)setError((e as Error).message)}
       finally{if(run===generation.current&&!abort.signal.aborted)setLoading(false)}
     })()
@@ -116,8 +122,29 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
         </section>} initialTab={!expectedGymId||expectedGymId===gym.id?initialTab:undefined}>
         <section className="gg-roster" aria-labelledby="gym-roster-title"><header><h3 id="gym-roster-title">Members</h3><p>{admin?'Assign staff, manage members or transfer ownership.':'Staff review requests, manage announcements and organize sessions. Only the admin manages roles.'}</p></header><div className="gg-roster-filters"><div className="gg-field"><label htmlFor="gym-member-search">Search members</label><input id="gym-member-search" type="search" maxLength={100} value={memberSearch} onChange={e=>{setMemberSearch(e.target.value);setMemberPage(0)}}/></div><div className="gg-field"><label htmlFor="gym-member-role">Role</label><select id="gym-member-role" value={memberRole} onChange={e=>{setMemberRole(e.target.value);setMemberPage(0)}}><option value="all">All roles</option><option value="admin">Gym admin</option><option value="staff">Staff</option><option value="member">Gym member</option></select></div></div><p className="gg-meta">{visibleMembers.length} matching {visibleMembers.length===1?'member':'members'}</p>{!visibleMembers.length&&<p className="gg-empty">No members match these filters.</p>}<ul>{visibleMembers.slice(currentMemberPage*10,currentMemberPage*10+10).map(member=><li key={member.user_id}><span className="gg-member-avatar" aria-hidden="true">{member.username.slice(0,2).toUpperCase()}</span><div className="gg-member-name"><strong>{member.username}{member.user_id===owner?' (you)':''}</strong><span className="gg-member-role">{member.role==='admin'?<><Crown size={13}/>Gym admin</>:member.role==='staff'?'Staff':'Gym member'}</span></div>{admin&&member.role!=='admin'&&<div className="gg-member-actions"><button type="button" disabled={locked} onClick={()=>void confirmAction(member.role==='staff'?'Change to gym member?':'Promote to staff?',`${member.username} will become ${member.role==='staff'?'a gym member':'staff'}. Staff can review requests, manage announcements and sessions, and moderate discussion.`,member.role==='staff'?'Make member':'Make staff','role',{userId:member.user_id,role:member.role==='staff'?'member':'staff'},'Member role updated.')}>{member.role==='staff'?'Make member':'Make staff'}</button><details className="gg-member-more"><summary>More actions</summary><button type="button" disabled={locked} onClick={()=>void confirmAction('Transfer gym ownership?',`${member.username} will become the only gym admin. You will become staff and lose admin controls.`,'Transfer ownership','transfer',{userId:member.user_id},'Gym ownership transferred.')}>Make admin</button><button type="button" className="gg-danger" disabled={locked} onClick={()=>void confirmAction('Remove member?',`Remove ${member.username}? They can request or join again under the gym’s joining policy.`,'Remove member','remove',{userId:member.user_id},'Member removed.',true)}>Remove</button><button type="button" className="gg-danger" disabled={locked} onClick={()=>void confirmAction('Ban member?',`Remove ${member.username} and block them from rejoining, including by code? Only the admin can lift this ban.`,'Ban member','ban',{userId:member.user_id},'Member banned.',true)}>Ban</button></details></div>}</li>)}</ul><HistoryPagination page={currentMemberPage} total={visibleMembers.length} pageSize={10} previousLabel="Previous" nextLabel="Next" onChange={setMemberPage} label="Gym member pages"/></section>
         </GymCommunityTools>
-      </GymRequestContext.Provider>:!loading&&mine?<>
-        <section className="gg-my-gyms gg-selection-section gg-select-own" aria-labelledby="your-gyms-title"><header className="gg-selection-heading"><span className="gg-selection-icon"><Building2 size={22} aria-hidden="true"/></span><div><h3 id="your-gyms-title">Your gym memberships</h3><p>Open a gym to see your plan, attendance and team.</p></div><span className="gg-selection-count" aria-label={`${mine.memberships?.length||0} memberships`}>{mine.memberships?.length||0}</span></header><div className="gg-memberships-layout"><div className="gg-memberships-content">{mine.memberships?.length?<div className="gg-my-gyms-list">{mine.memberships.map(item=><button type="button" key={item.id} disabled={locked} onClick={()=>openGym(item.id)}><span className="gg-my-gym-icon"><Building2 size={22} aria-hidden="true"/></span><span><strong>{item.name}</strong><small className={`gg-membership-role gg-role-${item.role}`}>{item.role==='admin'?'Gym admin':item.role==='staff'?'Staff':'Gym member'}</small></span><ArrowRight size={18} aria-hidden="true"/></button>)}</div>:<p className="gg-selection-empty">Your joined and created gyms will appear here. Join or create a gym below to get started.</p>}</div><figure className="gg-memberships-photo"><img src="/article-photos/strength.webp" alt="" width={800} height={500}/><figcaption>Find your rhythm.<br/>Bring your people.</figcaption></figure></div></section>
+      </GymRequestContext.Provider>:mine&&(!loading||selectedGym==='directory')?<>
+        <section className="gg-my-gyms gg-selection-section gg-select-own" aria-labelledby="your-gyms-title">
+          <header className="gg-selection-heading">
+            <span className="gg-selection-icon"><Building2 size={22} aria-hidden="true"/></span>
+            <div><h3 id="your-gyms-title">Your gym memberships</h3><p>Open a gym to see your plan, attendance and team.</p></div>
+            <span className="gg-selection-count" aria-label={memberships.length + ' memberships'}>{memberships.length}</span>
+          </header>
+          <div className="gg-memberships-layout">
+            <div className="gg-memberships-content">
+              {memberships.length ? <div className="gg-my-gyms-list">
+                {memberships.slice(currentMembershipPage * membershipPageSize, (currentMembershipPage + 1) * membershipPageSize).map(item =>
+                  <button type="button" key={item.id} disabled={locked} onClick={()=>openGym(item.id)}>
+                    <span className="gg-my-gym-icon"><Building2 size={22} aria-hidden="true"/></span>
+                    <span><strong>{item.name}</strong><small className={'gg-membership-role gg-role-' + item.role}>{item.role==='admin'?'Gym admin':item.role==='staff'?'Staff':'Gym member'}</small></span>
+                    <ArrowRight size={18} aria-hidden="true"/>
+                  </button>
+                )}
+              </div> : <p className="gg-selection-empty">Your joined and created gyms will appear here. Join or create a gym below to get started.</p>}
+              <HistoryPagination page={currentMembershipPage} total={memberships.length} pageSize={membershipPageSize} disabled={locked} label="Gym membership pages" previousLabel="Previous" nextLabel="Next" onChange={setMembershipPage}/>
+            </div>
+            <figure className="gg-memberships-photo"><img src="/article-photos/strength.webp" alt="" width={800} height={500}/><figcaption>Find your rhythm.<br/>Bring your people.</figcaption></figure>
+          </div>
+        </section>
         {(mine.pendingRequests||[]).map(request=><div key={request.gym_id} className="gg-feedback gg-pending" role="status"><div><strong>Waiting for {request.name}</strong><p>The gym team is reviewing your join request.</p></div><button type="button" disabled={locked} onClick={()=>void act('cancel_request',{gymId:request.gym_id},'Join request cancelled.')}>Cancel request</button></div>)}
         <GymOwnerAccess key={owner} onPermission={setCanCreateGym} onOpenManagement={()=>setPlatformOpen(true)}/>
         <section className="gg-selection-section gg-select-access" aria-labelledby="gym-access-title"><header className="gg-selection-heading"><span className="gg-selection-icon"><Plus size={22} aria-hidden="true"/></span><div><h3 id="gym-access-title">Join or create a gym</h3><p>Enter a code from your gym, or start your own community.</p></div></header>
@@ -128,7 +155,7 @@ export function GymGroups({onBack,initialTab,expectedGymId}:{onBack:()=>void;ini
         <form className="gg-search" onSubmit={event=>{event.preventDefault();setQuery(search.trim());setPage(0)}}><label htmlFor="gym-search">Find a gym by name</label><div><input id="gym-search" type="search" maxLength={100} value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search gym communities"/><button type="submit" disabled={locked}><Search size={17}/>Search</button></div></form>
         <p className="gg-small" role="status">{total?`${total} gym ${total===1?'community':'communities'}`:'No gyms found. Create the first one or try a different name.'}</p>
         <div className="gg-directory">{gyms.map(item=><article key={item.id}><header className="gg-directory-title"><span><Building2 size={23} aria-hidden="true"/></span><h4>{item.name}</h4></header><p>{item.description||'A FitSync gym community. Join to meet the team.'}</p><span className={`gg-joining-badge gg-joining-${item.join_mode||'open'}`}>{item.join_mode==='closed'?'Closed to new memberships':item.join_mode==='approval'?'Approval required':'Open joining'}</span><footer><span>{item.member_count}/100 members</span><button type="button" className="gg-primary" disabled={locked||(!mine.memberships?.some(member=>member.id===item.id)&&(item.join_mode==='closed'||(item.member_count||0)>=100||!!mine.pendingRequests?.some(request=>request.gym_id===item.id)))} onClick={()=>{if(mine.memberships?.some(member=>member.id===item.id)){openGym(item.id)}else void act('join',{gymId:item.id},'You joined the gym.')}}>{mine.memberships?.some(member=>member.id===item.id)?'Open gym':item.join_mode==='closed'?'Closed':(item.member_count||0)>=100?'Full':mine.pendingRequests?.some(request=>request.gym_id===item.id)?'Requested':item.join_mode==='approval'?'Request to join':'Join gym'}</button></footer></article>)}</div>
-        {total>6&&<nav className="gg-pagination" aria-label="Gym pages"><button disabled={locked||page===0} onClick={()=>setPage(n=>n-1)}>Previous</button><span>Page {page+1} of {Math.ceil(total/6)}</span><button disabled={locked||(page+1)*6>=total} onClick={()=>setPage(n=>n+1)}>Next</button></nav>}
+        <HistoryPagination page={page} total={total} pageSize={directoryPageSize} disabled={locked} label="Gym community pages" previousLabel="Previous" nextLabel="Next" onChange={setPage}/>
         </section>
       </>:null}
     </>}
