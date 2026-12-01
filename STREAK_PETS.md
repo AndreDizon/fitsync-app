@@ -41,3 +41,9 @@ The supplied GIFs are preserved in `frontend/public/mascot/pets`. Matching PNG f
 ## Validation
 
 Run `node scripts/check-streak-pets.cjs` for the isolated SQL points, deduplication, level-unlock, access and reset checks. Run `npm run typecheck` for both workspaces. Browser fixtures additionally covered hatching, locked eggs, reduced motion and 320–1440px layouts; they do not replace a live Supabase deployment check.
+
+## Element habitats and companion attributes
+
+The active companion has an illustrated habitat, a short fictional lore and three cosmetic stats: Health, Stamina and Spirit. These do not measure user health or introduce damage, energy limits or extra rewards. Base values at level 1 are Fire 24/18/28, Nature 28/24/18 and Water 18/28/24; each attribute increases by 2 per earned level, including levels above 100. Existing server-owned leveling and rewards are unchanged. Nursery and evolution preview images are still PNGs; the active companion and hatch reveal retain animation.
+
+Habitat images: `frontend/public/mascot/pets/habitat-{fire,nature,water}.webp`. Generated with the built-in image-generation tool, then cropped from the three-panel source and optimized as 720 px WebP images. Art direction: soft, charming 3D storybook environments, no text or creatures, empty foreground clearing; Fire: peach sunrise volcanic garden, rounded terracotta rocks, gentle volcano and warm golden grass; Nature: pastel forest glade with leafy trees, ferns, flowers and sunbeams; Water: turquoise lagoon with smooth stones, waterfalls and clouds. Consistent eye-level camera and gentle lighting.

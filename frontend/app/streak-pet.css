@@ -26,3 +26,20 @@
 .pet-evolution-caption{display:grid;gap:5px;padding:14px 16px 16px;border-top:1px solid #d9dfd4}
 .pet-evolution-caption span{font-size:18px;font-weight:750}.pet-evolution-caption small{margin:0;font-size:12px;color:#4e5d53}
 @media(max-width:700px){.pet-evolutions .pet-evolution-previews{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pet-evolution-art{height:150px}.pet-evolution-caption{padding:12px}.pet-evolution-caption span{font-size:16px}}
+.pet-habitat{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);padding:16px;gap:28px;align-items:stretch}
+.pet-habitat-art{isolation:isolate;border-radius:18px;overflow:hidden;background-color:var(--pet-soft);background-size:cover;background-position:center;align-content:end;min-height:420px;padding:48px 12px 20px}
+.pet-habitat-art::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#ffffff08 50%,#30241430)}
+.pet-habitat-place{position:absolute;top:18px;left:18px;right:18px;text-align:center;font-size:14px;font-weight:750;color:#293b35;background:#fffdf2e8;padding:9px 14px;border-radius:10px;justify-self:center}
+.pet-habitat-art img{height:300px;filter:drop-shadow(0 12px 9px #33260d28)}
+.pet-habitat-copy{padding:16px 12px 16px 0;align-self:center}
+.pet-companion-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:12px}
+.pet-habitat-copy .pet-companion-heading h2{margin:0;font-size:clamp(32px,3.6vw,46px)}
+.pet-habitat-copy .pet-lore{font-size:15px;line-height:1.65;margin:0}
+.pet-trait{display:flex;align-items:center;gap:7px;color:var(--pet-color);font-size:13px;font-weight:700;margin-top:12px}
+.pet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0 0;border-top:1px solid var(--pet-border);border-bottom:1px solid var(--pet-border);padding:14px 0;gap:12px}
+.pet-stats>div+div{border-left:1px solid var(--pet-border);padding-left:14px}
+.pet-stats dt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--pet-color)}
+.pet-stats dd{margin:6px 0 0;font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.pet-habitat-copy .pet-stat-note{font-size:12px;line-height:1.5;margin:10px 0 0;color:var(--pet-color)}
+.pet-habitat-copy label{margin-top:20px}.pet-habitat-copy .pet-keep{margin-top:16px;line-height:1.6}
+@media(max-width:700px){.pet-habitat{grid-template-columns:1fr;gap:4px;padding:10px}.pet-habitat-art{min-height:285px;padding:44px 10px 16px}.pet-habitat-art img{height:218px}.pet-habitat-place{top:12px;font-size:13px;padding:7px 12px}.pet-habitat-copy{padding:18px 10px 14px}.pet-companion-heading{display:block}.pet-companion-heading .pet-element{margin-top:8px}.pet-stats{gap:6px}.pet-stats>div+div{padding-left:10px}.pet-stats dt{font-size:12px;gap:4px}.pet-stats dd{font-size:25px}}
