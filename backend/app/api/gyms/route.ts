@@ -19,6 +19,11 @@ async function run(request:Request,write:boolean){
     action=['list','discussion','read_playlist','attendance','notifications','income','income_export','checkins','admin_data','admin_report','session_registrations'].includes(params.get('action')||'')?params.get('action')!:'mine'
     doc={gymId:params.get('gymId')||'',directory:params.get('directory')==='true',q:params.get('q')||'',page:params.get('page')||'0',id:params.get('id')||'',year:params.get('year')||'',month:params.get('month')||'',scope:params.get('scope')||'mine',from:params.get('from')||'',to:params.get('to')||'',kind:params.get('kind')||'',userId:params.get('userId')||''}
   }
+  if(action==='create'){
+    const access=await auth.client!.rpc('gym_owner_verification',{action:'status',doc:{}})
+    if(access.error)return json({error:'Owner verification is unavailable. Apply the owner-verification migration and retry.'},503)
+    if(access.data?.canCreate!==true)return json({error:'Your gym ownership must be approved before creating a gym.'},403)
+  }
   if(action==='share_playlist'){
     if(!isUUID(doc.playlistId))return json({error:'Choose one of your saved workout playlists.'},400)
     const source=await auth.client!.from('plan_playlists').select('*').eq('id',doc.playlistId).eq('user_id',auth.user!.id).eq('kind','workout').maybeSingle()

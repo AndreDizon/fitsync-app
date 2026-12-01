@@ -1,0 +1,25 @@
+.gov-access{margin:24px 0 30px;min-width:0}
+.gov-owner-status{display:flex;align-items:flex-start;gap:16px;padding:22px;border:1px solid #d4dfec;border-radius:20px;background:#f1f6fc;color:#294b69}
+.gov-owner-status>svg{flex:none;margin-top:4px}.gov-owner-status>div{flex:1;min-width:0}
+.gov-owner-status h3{margin:0 0 6px;font-size:20px;line-height:1.25}.gov-owner-status p{margin:0 0 8px;line-height:1.6;max-width:70ch;font-size:14px;overflow-wrap:anywhere}
+.gov-owner-status[data-status=approved]{background:#edf6ed;color:#315738;border-color:#c6dcc6}
+.gov-owner-status[data-status=pending]{background:#fff7db;color:#72511b;border-color:#e8d99b}
+.gov-owner-status[data-status=revoked]{background:#fff0e9;color:#823c2c;border-color:#edc9bc}
+.gov-form,.gov-form fieldset{display:grid;gap:16px;min-width:0;margin:0;padding:0;border:0}
+.gov-form label,.gov-status-filter{display:grid;gap:8px;font-size:14px;font-weight:650}
+.gov-form :is(input,textarea),.gov-status-filter select{width:100%;min-width:0;padding:12px;border:1px solid #c5d2ce;border-radius:12px;background:#fff;color:#283c36;font:inherit;font-size:16px;line-height:1.4}
+.gov-form input[type=file]{font-size:14px}.gov-form p{margin:0;line-height:1.65}.gov-form fieldset>button{justify-self:start}
+.gov-review{display:grid;gap:18px;min-width:0}.gov-review h3,.gov-review p{margin:0}.gov-review p{line-height:1.65}.gov-status-filter{max-width:260px}
+.gov-table{overflow:auto;border:1px solid #d4dfe5;border-radius:14px}.gov-table table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+.gov-table th{background:#eaf1f7;color:#315473}.gov-table :is(th,td){padding:14px 16px;line-height:1.5;border-bottom:1px solid #dce4e7}.gov-table td{background:#fff;color:#2b3934;overflow-wrap:anywhere;max-width:260px}.gov-table tr:last-child td{border-bottom:0}
+.gov-status{display:inline-block;padding:4px 8px;border-radius:6px;background:#fff0be;color:#705012;text-transform:capitalize;font-weight:650}.gov-status[data-status=approved]{background:#e1efe5;color:#315c3d}.gov-status[data-status=rejected],.gov-status[data-status=revoked]{background:#fae4db;color:#803c29}
+.gov-review-detail{display:grid;gap:18px;min-width:0}.gov-review-detail h3,.gov-review-detail p{margin:0}.gov-review-detail p{line-height:1.65;overflow-wrap:anywhere}.gov-review-detail dl{margin:0;display:grid;gap:12px}.gov-review-detail dl>div{display:grid;grid-template-columns:110px 1fr;gap:12px}.gov-review-detail dt{color:#58695f;font-size:13px}.gov-review-detail dd{margin:0;overflow-wrap:anywhere}
+.gov-evidence{display:flex;flex-direction:column;gap:12px}.gov-evidence a{display:flex;align-items:center;gap:8px;color:#315b81;text-decoration:underline;overflow-wrap:anywhere}.gov-evidence svg{flex:none}
+.gov-roles{display:grid;gap:18px;border-top:1px solid #d6dfe2;padding-top:24px;margin-top:12px}.gov-roles>.gov-form{max-width:500px}
+.gov-review .gg-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gov-review .gg-history-filter{padding:16px;background:#f4f7fa;border-radius:12px;color:#315473}
+.gov-review .gg-history-filter fieldset{border:0;margin:0;padding:0;min-width:0}.gov-review .gg-history-filter legend{padding:0;margin-bottom:10px;font-weight:650}
+.gov-review .gg-history-filter-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}.gov-review .gg-history-filter-controls>.gg-field{flex:1;min-width:160px}
+.gov-review .gg-history-filter .gg-meta{margin-top:10px;font-size:12px}.gov-review .gg-actions{display:flex;flex-wrap:wrap;gap:8px}
+.gov-access :is(button,a,input,textarea,select):focus-visible{outline:3px solid #b38b1c;outline-offset:3px}
+@media(max-width:600px){.gov-owner-status{flex-wrap:wrap;padding:18px;gap:12px}.gov-owner-status>div{flex-basis:calc(100% - 42px)}.gov-owner-status>button{margin-left:37px}.gov-review-detail dl>div{grid-template-columns:1fr;gap:4px}.gov-table :is(th,td){padding:12px;min-width:115px}}

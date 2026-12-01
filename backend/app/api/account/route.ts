@@ -50,7 +50,16 @@ export async function POST(request: Request) {
     locked = true
     await removeUserImages(admin, 'progress-photos', user.id)
     await removeUserImages(admin, 'community-images', user.id)
+    // This feature may not be installed yet. Never let an absent bucket break
+    // existing accounts, but fail closed on other storage errors.
+    const evidenceBucket = await admin.storage.getBucket('gym-owner-evidence')
+    if (evidenceBucket.error && !['404', 'not_found'].includes(String(evidenceBucket.error.statusCode)) && !/bucket not found/i.test(evidenceBucket.error.message)) throw new Error('verification storage')
+    if (evidenceBucket.data) await removeUserImages(admin, 'gym-owner-evidence', user.id)
     if (body.operation === 'reset') {
+      for (const table of ['gym_owner_requests', 'gym_verification_audit']) {
+        const cleared = await admin.from(table).delete().eq(table === 'gym_owner_requests' ? 'user_id' : 'target_id', user.id)
+        if (cleared.error && !['42P01', 'PGRST205'].includes(cleared.error.code)) throw new Error('verification database')
+      }
       const reset = await admin.rpc('reset_fitsync_data', { owner_id: user.id })
       if (reset.error) throw new Error('database')
       const unlock = await admin.auth.admin.updateUserById(user.id, { app_metadata: { fitsync_data_resetting_until: 0 } })
