@@ -99,7 +99,15 @@ export function StreakPetLobby({ onBack }: { onBack: () => void }) {
     </article>
    })}</div>
   </section>
-  <section className="pet-evolutions" aria-labelledby="pet-evolution-title"><h2 id="pet-evolution-title">A little bigger, a little bolder</h2><p>Each companion has four forms. Levels keep going after 100.</p><ol>{['Levels 1–14', 'Levels 15–29', 'Levels 30–59', 'Level 60+'].map((range, index) => <li key={range}><span>{index + 1}</span><div><strong>{range}</strong><small>{active ? petCatalog[active].stages[index] : ['First steps', 'Finding strength', 'Growing confidence', 'Fully evolved'][index]}</small></div></li>)}</ol></section>
+  <section className="pet-evolutions" data-element={active || 'fire'} aria-labelledby="pet-evolution-title"><h2 id="pet-evolution-title">Your evolution preview</h2><p>{active ? 'Unlocked forms appear in full color. Reach the next level milestone to reveal each silhouette.' : 'Hatch your first companion to preview its four forms.'} Levels keep going after 100.</p>
+   {active && progress && <ol className="pet-evolution-previews">{[1, 15, 30, 60].map((level, index) => {
+    const locked = progress.level < level, current = stage === index + 1
+    return <li key={level} data-locked={locked} data-current={current} aria-current={current ? 'step' : undefined}>
+     <div className="pet-evolution-art"><img src={petImage(active, level, reduced)} alt={locked ? 'Locked evolution silhouette' : petCatalog[active].stages[index]} width={220} height={180} loading="lazy"/>{locked && <LockKeyhole className="pet-evolution-lock" size={18} aria-hidden="true"/>}</div>
+     <div className="pet-evolution-caption"><strong>{['Levels 1–14', 'Levels 15–29', 'Levels 30–59', 'Level 60+'][index]}</strong><span>{locked ? 'Mystery form' : petCatalog[active].stages[index]}</span><small>{locked ? 'Unlocks at level ' + level : current ? 'Current form' : 'Unlocked'}</small></div>
+    </li>
+   })}</ol>}
+  </section>
   {hatching && <dialog ref={dialog} className="pet-hatch-overlay" aria-modal="true" onCancel={event => { if (!revealed) event.preventDefault(); else setHatching(null) }} aria-labelledby="pet-hatch-title" onKeyDown={event => { if (event.key === 'Escape' && revealed) setHatching(null); if (event.key === 'Tab') { event.preventDefault(); if (revealed) event.currentTarget.querySelector<HTMLButtonElement>('button')?.focus() } }}><section className="pet-hatch-scene" data-element={hatching} data-revealed={revealed}>
    <h2 ref={hatchTitle} tabIndex={-1} id="pet-hatch-title">{revealed ? 'Meet ' + petCatalog[hatching].name + '!' : 'A little magic is happening…'}</h2>
    <div className="pet-hatch-art">{Array.from({ length: 12 }, (_, i) => <Sparkles key={i} aria-hidden="true" className="pet-spark" style={{ '--spark': i } as CSSProperties}/>)}{revealed ? <img src={petImage(hatching, 1, reduced)} alt={petCatalog[hatching].name + ' has hatched'} width={360} height={300}/> : <Egg id={hatching}/>}</div>

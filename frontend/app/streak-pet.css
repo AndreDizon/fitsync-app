@@ -14,3 +14,15 @@
 @keyframes pet-wiggle{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}@keyframes pet-spark{0%{opacity:0;scale:.2}35%{opacity:1}100%{opacity:0;scale:1.4}}@keyframes pet-appear{from{opacity:.4;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 @media(max-width:700px){.streak-pet-page{padding:24px 18px 48px}.pet-habitat{grid-template-columns:1fr;gap:20px;padding:20px}.pet-habitat-art img{height:240px}.pet-habitat-copy h2{font-size:34px}.pet-starters{grid-template-columns:1fr}.pet-starter{display:grid;grid-template-columns:120px 1fr;align-items:stretch}.pet-starter-visual{height:100%;min-height:210px}.pet-starter-copy{padding:16px}.pet-starter-copy p{min-height:0}.pet-egg{scale:.75}.pet-starter-state{left:6px;right:6px;justify-content:center;font-size:11px;padding:5px}.pet-evolutions ol{grid-template-columns:1fr 1fr;gap:24px 14px}.pet-section-title{align-items:flex-start}.pet-section-title>span{font-size:12px}.pet-section-title h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.streak-pet-page *{animation:none!important;transition:none!important}}
+.streak-pet-page .pet-hatch-overlay{position:fixed;inset:0;margin:auto;height:fit-content;max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px)}
+.app-shell[data-section=streak-pet] .streak-pet-page{padding-bottom:clamp(112px,10vw,144px)}
+.pet-evolutions .pet-evolution-previews{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pet-evolution-previews li{display:block;min-width:0;border-radius:16px;background:#f3f2ec;overflow:hidden;color:#293b35}
+.pet-evolution-previews li[data-current=true]{background:var(--pet-soft);outline:2px solid var(--pet-border);outline-offset:3px}
+.pet-evolution-art{position:relative;display:grid;place-items:center;height:174px;padding:10px;background:#ffffff70}
+.pet-evolution-art img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.pet-evolution-previews li[data-locked=true] img{filter:brightness(0);opacity:.65}
+.pet-evolution-lock{position:absolute;right:12px;bottom:12px;color:#536057}
+.pet-evolution-caption{display:grid;gap:5px;padding:14px 16px 16px;border-top:1px solid #d9dfd4}
+.pet-evolution-caption span{font-size:18px;font-weight:750}.pet-evolution-caption small{margin:0;font-size:12px;color:#4e5d53}
+@media(max-width:700px){.pet-evolutions .pet-evolution-previews{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pet-evolution-art{height:150px}.pet-evolution-caption{padding:12px}.pet-evolution-caption span{font-size:16px}}
