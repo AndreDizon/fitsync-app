@@ -52,22 +52,22 @@
 .ach-grid .ach-badge{align-self:center;margin-inline:auto;width:132px;height:148px;max-width:100%;margin-bottom:16px}
 .ach-rank-emblem{filter:drop-shadow(0 5px 3px #17253626)}
 @media(max-width:600px){.ach-grid .ach-badge{width:104px;height:117px}}
-/* Mix quiet card finishes within each category instead of repeating one hue. */
-.ach-category{--ach-card-a:#f0f6ff;--ach-card-b:#fff4e7;--ach-card-c:#f6f1fb;--ach-text-a:#28578a;--ach-text-b:#88451e;--ach-text-c:#70478d}
-.ach-tasks{--ach-card-a:#fff9df;--ach-card-b:#edf7f2;--ach-card-c:#f2f3fc;--ach-text-a:#78570e;--ach-text-b:#32604d;--ach-text-c:#51568e}
-.ach-training{--ach-card-a:#fff0e5;--ach-card-b:#eef5fc;--ach-card-c:#fff8de;--ach-text-a:#93451e;--ach-text-b:#305b83;--ach-text-c:#775b12}
-.ach-nutrition{--ach-card-a:#f4effb;--ach-card-b:#edf7f2;--ach-card-c:#fff1e8;--ach-text-a:#70478d;--ach-text-b:#32604d;--ach-text-c:#88451e}
-.ach-journal{--ach-card-a:#fcf0f5;--ach-card-b:#eef4fd;--ach-card-c:#f8f2e9;--ach-text-a:#913d65;--ach-text-b:#305b83;--ach-text-c:#755432}
+/* Metal follows the original milestone rank, including filtered and sorted views. */
 .ach-grid{background:#ffffff70}
-.ach-grid article:nth-child(3n+1){--ach-card-surface:var(--ach-card-a);--ach-card-text:var(--ach-text-a)}
-.ach-grid article:nth-child(3n+2){--ach-card-surface:var(--ach-card-b);--ach-card-text:var(--ach-text-b)}
-.ach-grid article:nth-child(3n){--ach-card-surface:var(--ach-card-c);--ach-card-text:var(--ach-text-c)}
-.ach-grid article{background:linear-gradient(145deg,#fff 12%,var(--ach-card-surface));border-color:#dce2e7}
-.ach-grid article h4,.ach-grid article .ach-card-footer>span{color:var(--ach-card-text)}
-.ach-grid article progress::-webkit-progress-value{background:var(--ach-card-text)}
-.ach-grid article progress::-moz-progress-bar{background:var(--ach-card-text)}
-.ach-grid article.is-earned{border-color:var(--ach-card-text)}
-.ach-grid article.is-earned .ach-state{color:var(--ach-card-text)}
+.ach-grid article[data-metal=bronze]{--ach-metal-base:#c99569;--ach-metal-light:#f3d3ae;--ach-metal-mid:#d8ab82;--ach-metal-edge:#a86b3f;--ach-card-text:#492b18;--ach-metal-muted:#563921}
+.ach-grid article[data-metal=silver]{--ach-metal-base:#b9c3cc;--ach-metal-light:#f6f9fc;--ach-metal-mid:#d4dce3;--ach-metal-edge:#8997a4;--ach-card-text:#263746;--ach-metal-muted:#3b4d5c}
+.ach-grid article[data-metal=gold]{--ach-metal-base:#d9b94e;--ach-metal-light:#fff0b0;--ach-metal-mid:#ebce75;--ach-metal-edge:#af8526;--ach-card-text:#49350b;--ach-metal-muted:#594316}
+.ach-grid article[data-metal]{
+ background:repeating-linear-gradient(0deg,#ffffff0c 0 1px,#00000003 1px 2px,transparent 2px 4px),linear-gradient(118deg,transparent 18%,#ffffff15 29%,#ffffff85 35%,#ffffff18 41%,transparent 52%,#ffffff38 69%,transparent 76%),linear-gradient(145deg,var(--ach-metal-light),var(--ach-metal-mid) 28%,var(--ach-metal-base) 52%,var(--ach-metal-light) 74%,var(--ach-metal-mid));
+ border-color:var(--ach-metal-edge);color:var(--ach-card-text);backdrop-filter:none;
+ box-shadow:inset 0 1px 2px #ffffffcc,inset 0 -2px 3px #00000016,0 4px 10px #25282a12;
+}
+.ach-grid article[data-metal] :is(h4,.ach-state,.ach-card-footer>span){color:var(--ach-card-text)}
+.ach-grid article[data-metal]>p{color:var(--ach-metal-muted)}
+.ach-grid article[data-metal] progress,.ach-grid article[data-metal] progress::-webkit-progress-bar{background:#ffffff80}
+.ach-grid article[data-metal] progress::-webkit-progress-value{background:var(--ach-card-text)}
+.ach-grid article[data-metal] progress::-moz-progress-bar{background:var(--ach-card-text)}
+@media(hover:hover){.ach-grid article[data-metal]:has(.ach-claim:hover){box-shadow:inset 0 1px 2px #ffffffcc,inset 0 -2px 3px #00000016,0 7px 16px #25282a20}}
 .ach-category>header>span{padding:5px 9px;border-radius:7px;background:#ffffffb3;border:1px solid #25282a0c}
 .ach-consistency>header>span{background:#fff0db;color:#7a471e}
 .ach-tasks>header>span{background:#eeeafa;color:#644387}

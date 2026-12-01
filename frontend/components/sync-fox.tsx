@@ -9,7 +9,11 @@ import '@/app/sync-fox.css'
 type Point = { x: number; y: number }
 const foxSize = () => Math.round(Math.max(80, Math.min(160, window.innerWidth * .1)))
 const randomIdle = () => Math.random() < .5 ? 'idle' : 'idle-wave'
-const clamp = (point: Point) => ({ x: Math.max(8, Math.min(window.innerWidth - foxSize() - 8, point.x)), y: Math.max(8, Math.min(window.innerHeight - foxSize() - 92, point.y)) })
+const clamp = (point: Point) => {
+  const verticalClearance = Math.min(92, Math.max(8, (window.innerHeight - foxSize()) / 2))
+  return { x: Math.max(8, Math.min(window.innerWidth - foxSize() - 8, point.x)),
+    y: Math.max(verticalClearance, Math.min(window.innerHeight - foxSize() - verticalClearance, point.y)) }
+}
 
 export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: {
   name: string; onSettings: () => void; onOnboarding: () => void; suppressed?: boolean;
