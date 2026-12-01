@@ -1,14 +1,15 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUpRight, Flame, Power, Settings, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import { openCoachChatEvent, syncFoxCelebrateEvent, useSyncFoxPreference } from '@/lib/sync-fox'
 import '@/app/sync-fox.css'
 
 type Point = { x: number; y: number }
-const size = 88
-const clamp = (point: Point) => ({ x: Math.max(8, Math.min(window.innerWidth - size - 8, point.x)), y: Math.max(8, Math.min(window.innerHeight - size - 92, point.y)) })
+const foxSize = () => Math.round(Math.max(80, Math.min(160, window.innerWidth * .1)))
+const randomIdle = () => Math.random() < .5 ? 'idle' : 'idle-wave'
+const clamp = (point: Point) => ({ x: Math.max(8, Math.min(window.innerWidth - foxSize() - 8, point.x)), y: Math.max(8, Math.min(window.innerHeight - foxSize() - 92, point.y)) })
 
 export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: {
   name: string; onSettings: () => void; onOnboarding: () => void; suppressed?: boolean;
@@ -21,10 +22,41 @@ export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: 
   const drag = useRef<{ id: number; origin: Point; start: Point; moved: boolean } | null>(null)
   const didDrag = useRef(false), celebrating = useRef(false)
   const queuedCelebration = useRef(false)
+  const dockRight = useRef(true), snapAnimation = useRef<Animation | null>(null)
+  const bubble = useRef<HTMLElement>(null)
+  const [bubbleHeight, setBubbleHeight] = useState(440)
+
+  useLayoutEffect(() => {
+    if (!open || !bubble.current) return
+    const measure = () => setBubbleHeight(bubble.current?.getBoundingClientRect().height ?? 440)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(bubble.current)
+    return () => observer.disconnect()
+  }, [open, enabled, suppressed, modal])
+
+  function dock(released: Point) {
+    const bounded = clamp(released)
+    dockRight.current = bounded.x + foxSize() / 2 >= window.innerWidth / 2
+    const destination = { ...bounded, x: dockRight.current ? window.innerWidth - foxSize() - 8 : 8 }
+    snapAnimation.current?.cancel()
+    setPoint(destination)
+    if (!reduced && launcher.current && bounded.x !== destination.x) {
+      snapAnimation.current = launcher.current.animate([
+        { transform: 'translateX(' + (bounded.x - destination.x) + 'px)' },
+        { transform: 'translateX(0)' }
+      ], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' })
+    }
+  }
 
   useEffect(() => {
-    setPoint(clamp({ x: window.innerWidth - size - 16, y: window.innerHeight - size - 110 }))
-    const resize = () => setPoint(previous => previous && clamp(previous))
+    const size = foxSize()
+    setPoint(clamp({ x: window.innerWidth - size - 8, y: window.innerHeight - size - 110 }))
+    const resize = () => {
+      snapAnimation.current?.cancel()
+      drag.current = null
+      setPoint(previous => previous && clamp({ ...previous, x: dockRight.current ? window.innerWidth - foxSize() - 8 : 8 }))
+    }
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     const motion = () => setReduced(media.matches)
     motion(); media.addEventListener('change', motion); window.addEventListener('resize', resize)
@@ -33,25 +65,24 @@ export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: 
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'aria-modal'] })
     dialogs()
     for (const name of ['idle', 'idle-wave', 'running', 'celebrate']) { const preload = new Image(); preload.src = '/mascot/sync/' + name + '.webp' }
-    return () => { observer.disconnect(); window.removeEventListener('resize', resize); media.removeEventListener('change', motion) }
+    return () => { snapAnimation.current?.cancel(); observer.disconnect(); window.removeEventListener('resize', resize); media.removeEventListener('change', motion) }
   }, [])
 
   useEffect(() => {
     if (!enabled) return
-    setState('idle')
+    setState(randomIdle())
     let scrollTimer: ReturnType<typeof setTimeout>, celebrationTimer: ReturnType<typeof setTimeout>
-    let alternate = false
     const scroll = () => {
       if (open || celebrating.current || drag.current) return
       setState('running'); clearTimeout(scrollTimer)
-      scrollTimer = setTimeout(() => setState('idle'), 700)
+      scrollTimer = setTimeout(() => setState(randomIdle()), 700)
     }
     const celebrate = () => {
       celebrating.current = true; clearTimeout(scrollTimer); clearTimeout(celebrationTimer); setState('celebrate')
-      celebrationTimer = setTimeout(() => { celebrating.current = false; setState('idle') }, 3600)
+      celebrationTimer = setTimeout(() => { celebrating.current = false; setState(randomIdle()) }, 3600)
     }
     const idleTimer = setInterval(() => {
-      if (!open && !celebrating.current && !drag.current) setState(current => current === 'running' ? current : ((alternate = !alternate) ? 'idle-wave' : 'idle'))
+      if (!open && !celebrating.current && !drag.current) setState(current => current === 'running' ? current : randomIdle())
     }, 12000)
     window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener(syncFoxCelebrateEvent, celebrate)
     return () => { clearTimeout(scrollTimer); clearTimeout(celebrationTimer); clearInterval(idleTimer); celebrating.current = false; window.removeEventListener('scroll', scroll); window.removeEventListener(syncFoxCelebrateEvent, celebrate) }
@@ -76,13 +107,20 @@ export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: 
   }, [open])
 
   if (!enabled || !point || suppressed || modal) return null
+  const size = foxSize()
   const rightSide = point.x + size / 2 > window.innerWidth / 2
-  const bubbleStyle = { width: Math.min(310, window.innerWidth - 24), maxHeight: Math.max(160, window.innerHeight - 36),
-    left: rightSide ? Math.max(12, Math.min(point.x + size, window.innerWidth - 12) - Math.min(310, window.innerWidth - 24)) : Math.min(point.x, window.innerWidth - Math.min(310, window.innerWidth - 24) - 12),
-    ...(point.y >= 400 ? { bottom: window.innerHeight - point.y + 8 } : { top: Math.min(point.y + size + 8, window.innerHeight - 390) > 12 ? Math.min(point.y + size + 8, window.innerHeight - 390) : 12 }) }
+  const gap = 12, margin = 12
+  const availableWidth = rightSide ? point.x - gap - margin : window.innerWidth - point.x - size - gap - margin
+  const bubbleWidth = Math.min(310, availableWidth)
+  const maxBubbleHeight = window.innerHeight - margin * 2
+  const belowHasMoreSpace = point.y + size / 2 <= window.innerHeight / 2
+  const preferredTop = belowHasMoreSpace ? point.y : point.y + size - bubbleHeight
+  const bubbleStyle = { width: bubbleWidth, maxHeight: maxBubbleHeight,
+    left: rightSide ? point.x - gap - bubbleWidth : point.x + size + gap,
+    top: Math.max(margin, Math.min(preferredTop, window.innerHeight - Math.min(bubbleHeight, maxBubbleHeight) - margin)) }
   function action(callback: () => void) { setOpen(false); setPet(false); callback() }
   return createPortal(<div ref={root} className="sync-fox" data-state={state}>
-    {open && <section className="sync-fox-bubble" style={bubbleStyle} id="sync-fox-shortcuts" role="dialog" aria-label="Sync the fox shortcuts">
+    {open && <section ref={bubble} className="sync-fox-bubble" style={bubbleStyle} id="sync-fox-shortcuts" role="dialog" aria-label="Sync the fox shortcuts">
       <header><div><h2>Hi{name ? ', ' + name : ''}!</h2><p>I’m Sync. Where shall we go?</p></div><button ref={closeButton} aria-label="Close fox shortcuts" onClick={() => { setOpen(false); launcher.current?.focus() }}><X size={18}/></button></header>
       <nav aria-label="Fox shortcuts">
         <button onClick={() => action(() => window.dispatchEvent(new Event(openCoachChatEvent)))}><Sparkles size={19}/><span>Ask AI chat<small>Workouts, meals & meal photos</small></span><ArrowUpRight size={16}/></button>
@@ -93,12 +131,12 @@ export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: 
       {pet && <p className="sync-fox-coming" role="status">Your streak pet is on its way. Keep building your routine!</p>}
       <footer><button onClick={() => setEnabled(false)}><Power size={16}/>Turn off Sync the fox</button><p>Turn me on again in Settings → Sync the fox.</p></footer>
     </section>}
-    <button ref={launcher} className="sync-fox-launcher" style={{ left: point.x, top: point.y }} aria-label="Sync the fox shortcuts" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? 'sync-fox-shortcuts' : undefined} title="Sync the fox · drag to move" onClick={event => { if (event.detail !== 0 && didDrag.current) { didDrag.current = false; return } setPet(false); setOpen(value => !value) }}
-      onKeyDown={event => { const delta: Record<string, Point> = { ArrowLeft: { x: -20, y: 0 }, ArrowRight: { x: 20, y: 0 }, ArrowUp: { x: 0, y: -20 }, ArrowDown: { x: 0, y: 20 } }; if (delta[event.key]) { event.preventDefault(); setPoint(clamp({ x: point.x + delta[event.key].x, y: point.y + delta[event.key].y })) } }}
-      onPointerDown={event => { if (event.button !== 0) return; drag.current = { id: event.pointerId, origin: point, start: { x: event.clientX, y: event.clientY }, moved: false }; didDrag.current = false; event.currentTarget.setPointerCapture(event.pointerId) }}
+    <button ref={launcher} className="sync-fox-launcher" style={{ left: point.x, top: point.y, width: size, height: size }} aria-label="Sync the fox shortcuts" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? 'sync-fox-shortcuts' : undefined} title="Sync the fox · drag to move" onClick={event => { if (event.detail !== 0 && didDrag.current) { didDrag.current = false; return } setPet(false); setOpen(value => !value) }}
+      onKeyDown={event => { const delta: Record<string, Point> = { ArrowLeft: { x: -window.innerWidth, y: 0 }, ArrowRight: { x: window.innerWidth, y: 0 }, ArrowUp: { x: 0, y: -20 }, ArrowDown: { x: 0, y: 20 } }; if (delta[event.key]) { event.preventDefault(); dock({ x: point.x + delta[event.key].x, y: point.y + delta[event.key].y }) } }}
+      onPointerDown={event => { if (event.button !== 0) return; const bounds = event.currentTarget.getBoundingClientRect(); snapAnimation.current?.cancel(); const origin = { x: bounds.left, y: bounds.top }; setPoint(origin); drag.current = { id: event.pointerId, origin, start: { x: event.clientX, y: event.clientY }, moved: false }; didDrag.current = false; event.currentTarget.setPointerCapture(event.pointerId) }}
       onPointerMove={event => { const current = drag.current; if (!current || current.id !== event.pointerId) return; const x = event.clientX - current.start.x, y = event.clientY - current.start.y; if (Math.abs(x) + Math.abs(y) > 8) current.moved = true; if (current.moved) { setOpen(false); setPoint(clamp({ x: current.origin.x + x, y: current.origin.y + y })) } }}
-      onPointerUp={event => { if (drag.current?.id === event.pointerId) { const moved = drag.current.moved; didDrag.current = moved; drag.current = null; event.currentTarget.releasePointerCapture(event.pointerId); if (event.pointerType === 'touch' && !moved) { event.preventDefault(); didDrag.current = true; setPet(false); setOpen(value => !value) } } }} onPointerCancel={() => { drag.current = null; didDrag.current = true }}>
-      <img src={'/mascot/sync/' + (reduced ? 'idle-still.png' : state + '.webp')} width={88} height={88} alt="" draggable={false}/>
+      onPointerUp={event => { if (drag.current?.id === event.pointerId) { const current = drag.current; const moved = current.moved; didDrag.current = moved; drag.current = null; if (moved) dock({ x: current.origin.x + event.clientX - current.start.x, y: current.origin.y + event.clientY - current.start.y }); event.currentTarget.releasePointerCapture(event.pointerId); if (event.pointerType === 'touch' && !moved) { event.preventDefault(); didDrag.current = true; setPet(false); setOpen(value => !value) } } }} onPointerCancel={() => { drag.current = null; didDrag.current = true; dock(point) }}>
+      <img src={'/mascot/sync/' + (reduced ? 'idle-still.png' : state + '.webp')} width={size} height={size} alt="" draggable={false}/>
     </button>
   </div>, document.body)
 }
