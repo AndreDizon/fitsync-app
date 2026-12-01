@@ -12,7 +12,7 @@ export default async function HomePage() {
   if (await currentTester()) {
     const profile = await testerOnboarding()
     if (!profile) redirect('/onboarding')
-    return <Dashboard userName={await currentTesterUsername()} userEmail={process.env.DEV_TEST_ADMIN_EMAIL!} profile={profile} />
+    return <Dashboard userName={await currentTesterUsername()} userEmail={process.env.DEV_TEST_ADMIN_EMAIL!} profile={profile} localTester />
   }
   const client = await authClient()
   if (!client) redirect('/login')

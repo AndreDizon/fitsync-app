@@ -99,7 +99,7 @@ function Logo() {
  return <div className="brand-mark"><img src={heroAssetUrl('fox-logo-192.webp')} alt="FitSync fox mascot" /></div>
 }
 
-function App({ userName: initialUserName, userEmail }: { userName: string; userEmail: string }) {
+function App({ userName: initialUserName, userEmail, localTester }: { userName: string; userEmail: string; localTester?: boolean }) {
   const [userName,setUserName]=useState(initialUserName)
   useEffect(()=>setUserName(initialUserName),[initialUserName])
   const [accountOpen,setAccountOpen]=useState(false)
@@ -202,7 +202,7 @@ function App({ userName: initialUserName, userEmail }: { userName: string; userE
 
         {active === 'home' && <><HomeView displayName={firstName} timeZone={timeZone} onOpen={openFromHome} /></>}
         {active === 'plans' && <PlansWorkspace key={notificationVersion} tab={planTab} setTab={setPlanTab} initialMode={homeTarget?.mode} focusWater={homeTarget?.water} initialDate={notificationDestination?.page==='plans'?notificationDestination.date:undefined} />}
-        {active === 'streak-pet' && <StreakPetLobby onBack={() => { setActiveState(petReturn.current); window.scrollTo(0, 0) }} />}
+        {active === 'streak-pet' && <StreakPetLobby localTester={localTester} onBack={() => { setActiveState(petReturn.current); window.scrollTo(0, 0) }} />}
         {active === 'library' && <LibraryView />}
         {active === 'social' && <SocialView key={notificationVersion} initialSection={notificationDestination?.page==='social'?(notificationDestination.gymId?'gyms':notificationDestination.kind):homeTarget?.socialSection} initialGymId={notificationDestination?.gymId} initialGymTab={notificationDestination?.gymTab} initialPostId={notificationDestination?.page==='social'?notificationDestination.postId:undefined} />}
         {active === 'progress' && <ProgressWorkspace key={notificationVersion} initialTab={homeTarget?.progressTab} userName={userName} />}
@@ -324,6 +324,6 @@ function SocialView({ initialSection, initialPostId, initialGymId, initialGymTab
 
 function MoonIcon() { return <span className="tiny-icon">☾</span> } function DownloadIcon() { return <span className="tiny-icon">↓</span> }
 
-export default function Dashboard({ profile, accountId = null, dataEpoch = 0, ...props }: { userName: string; userEmail: string; accountId?: string | null; dataEpoch?: number; profile: OnboardingProfile }) {
+export default function Dashboard({ profile, accountId = null, dataEpoch = 0, ...props }: { userName: string; userEmail: string; accountId?: string | null; dataEpoch?: number; profile: OnboardingProfile; localTester?: boolean }) {
   return <PlaylistAccountProvider id={accountId} dataEpoch={dataEpoch} timeZone={profile.timeZone}><PlaylistNavigationProvider><PlanningProfileProvider profile={profile}><NotificationProvider><App {...props} /></NotificationProvider></PlanningProfileProvider></PlaylistNavigationProvider></PlaylistAccountProvider>
 }
