@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ClipboardList, Users } from 'lucide-react'
 import { type GymPlan, type GymPeriod, type GymMember } from '@/lib/gym-groups'
 import {
@@ -465,6 +465,17 @@ function Assignment({
     setEnd = (value: string) => updateDraft({ end: value })
   const confirm = useConfirmation()
   const selected = plans.find((p) => p.id === chosen)
+  const [paymentType, setPaymentType] = useState('installment')
+  const [deposit, setDeposit] = useState('')
+  const [method, setMethod] = useState('cash')
+  const requestId = useRef<string | null>(null)
+  const price = Number(selected?.price ?? 0)
+  const paid = paymentType === 'full' ? price : price > 0 ? Number(deposit || 0) : 0
+  const validPayment =
+    editing || paymentType === 'full' || paid === 0 || (paid > 0 && paid < price)
+  useEffect(() => {
+    requestId.current = null
+  }, [chosen, start, end, editing, paymentType, deposit, method])
   const addedDays = gymCoverageDays(start, end)
   const renewalPreview =
     renewing && period && selected && addedDays
@@ -501,6 +512,7 @@ function Assignment({
         className="ga-form"
         onSubmit={async (e) => {
           e.preventDefault()
+          if (!selected || !validPayment) return
           if (
             !(await confirm({
               title: renewing
@@ -508,7 +520,7 @@ function Assignment({
                 : editing
                   ? 'Save plan changes?'
                   : 'Save plan assignment?',
-              message: `Save ${selected?.name} for ${member.username}, ${adminDay(start)} to ${adminDay(end)}? Listed fee: ${adminMoney(selected?.price || 0, selected?.currency || 'PHP')}. This does not confirm payment.`,
+              message: `Save ${selected.name} for ${member.username}, ${adminDay(start)} to ${adminDay(end)}? ${editing ? `Plan fee: ${adminMoney(price, selected.currency)}.` : `Record ${adminMoney(paid, selected.currency)} received today. Balance after saving: ${adminMoney(price - paid, selected.currency)}.`}`,
               confirmLabel: renewing
                 ? 'Save renewal'
                 : editing
@@ -517,6 +529,7 @@ function Assignment({
             }))
           )
             return
+          requestId.current ??= crypto.randomUUID()
           if (
             await run(
               'edit_member_plan',
@@ -526,6 +539,12 @@ function Assignment({
                 planId: chosen,
                 startsOn: start,
                 endsOn: end,
+                ...(!editing && {
+                  paymentType,
+                  amount: paymentType === 'installment' && price > 0 ? deposit || '0' : undefined,
+                  method,
+                  requestId: requestId.current,
+                }),
               },
               renewing
                 ? `Renewal saved: +${addedDays} days, +${adminMoney(selected?.price || 0, selected?.currency || 'PHP')}. Coverage extends through ${adminDay(end)}.`
@@ -645,14 +664,40 @@ function Assignment({
               </dl>
             </div>
           )}
+          {!editing && price > 0 && selected && (
+            <>
+              <label>
+                Payment option
+                <select value={paymentType} onChange={(e) => setPaymentType(e.target.value)}>
+                  <option value="installment">Installment</option>
+                  <option value="full">Full payment</option>
+                </select>
+              </label>
+              {paymentType === 'installment' && (
+                <label>
+                  First payment (optional)
+                  <input type="number" min="0" max={Math.max(0, Math.round(price * 100) - 1) / 100} step="0.01" value={deposit} onChange={(e) => setDeposit(e.target.value)} />
+                </label>
+              )}
+              {paid > 0 && (
+                <label>
+                  Payment method
+                  <select value={method} onChange={(e) => setMethod(e.target.value)}>
+                    {['cash', 'bank', 'ewallet', 'card', 'other'].map((option) => <option key={option}>{option}</option>)}
+                  </select>
+                </label>
+              )}
+              <p className="ga-form-note">
+                Received today {adminMoney(paid, selected.currency)} · Remaining balance {adminMoney(Math.max(0, price - paid), selected.currency)}
+              </p>
+            </>
+          )}
           <p className="ga-form-note">
-            {renewing
-              ? 'The renewal adds these days and its fee to your membership totals. Existing payments stay recorded; the renewal fee is outstanding until paid.'
-              : editing
-                ? 'Edit this assignment without creating a renewal. Coverage cannot overlap another record. A paid assignment must keep its currency and cover money already paid.'
-                : 'Coverage cannot overlap another assignment. The fee is recorded as outstanding, not paid.'}
+            {editing
+              ? 'Coverage cannot overlap another assignment. Keep the currency and choose a fee that covers any payments already received.'
+              : 'Coverage cannot overlap another assignment.'}
           </p>
-          <button type="submit" className="gg-primary" disabled={!chosen}>
+          <button type="submit" className="gg-primary" disabled={!chosen || !validPayment}>
             {renewing
               ? 'Save renewal'
               : editing

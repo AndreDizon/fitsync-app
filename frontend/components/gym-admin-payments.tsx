@@ -525,6 +525,8 @@ function PaymentForm({
   onClose,
 }: AdminPageProps & { onClose: () => void }) {
   const [person, setPerson] = useState(''),
+    [payerType, setPayerType] = useState('member'),
+    [walkInUsername, setWalkInUsername] = useState(''),
     [currency, setCurrency] = useState(''),
     [amount, setAmount] = useState(''),
     [receivedOn, setReceivedOn] = useState(data.today),
@@ -536,25 +538,29 @@ function PaymentForm({
       (p) => p.user_id === person && Number(p.outstanding) > 0,
     ),
     currencies = Array.from(new Set(rows.map((p) => p.currency))),
-    selected = currencies.includes(currency) ? currency : currencies[0] || '',
+    walkIn = payerType === 'walk_in',
+    selected = walkIn ? 'PHP' : currencies.includes(currency) ? currency : currencies[0] || '',
     due =
       rows
         .filter((p) => p.currency === selected)
         .reduce((n, p) => n + Math.round(Number(p.outstanding) * 100), 0) / 100
+  const maxAmount = walkIn ? 999999 : Math.min(due, 999999)
+  const payerName = walkIn ? walkInUsername.trim() : data.members.find((m) => m.user_id === person)?.username
+  const canSubmit = !!payerName && Number(amount) > 0 && Number(amount) <= maxAmount
   useEffect(() => {
     key.current = null
-  }, [person, selected, amount, receivedOn, method, notes])
+  }, [person, payerType, walkInUsername, selected, amount, receivedOn, method, notes])
   return (
     <AdminModal title="Record payment received" busy={locked} onClose={onClose}>
       <form
         className="ga-form"
         onSubmit={async (e) => {
           e.preventDefault()
-          if (Number(amount) <= 0 || Number(amount) > due) return
+          if (!canSubmit) return
           if (
             !(await confirm({
               title: 'Record payment received?',
-              message: `Confirm ${adminMoney(amount, selected)} was received from ${data.members.find((m) => m.user_id === person)?.username}. It will be applied to their oldest outstanding plan fees first.`,
+              message: `Confirm ${adminMoney(amount, selected)} was received from ${payerName}.${walkIn ? ' This will be recorded as walk-in income.' : ' It will be applied to their oldest outstanding plan fees first.'}`,
               confirmLabel: 'Record payment',
             }))
           )
@@ -564,7 +570,7 @@ function PaymentForm({
             await run(
               'pay_member',
               {
-                userId: person,
+                ...(walkIn ? { walkInUsername: payerName } : { userId: person }),
                 currency: selected,
                 amount,
                 receivedOn,
@@ -579,6 +585,23 @@ function PaymentForm({
         }}
       >
         <fieldset disabled={locked}>
+          <label>
+            Payment from
+            <select value={payerType} onChange={(e) => {
+              setPayerType(e.target.value)
+              setAmount('')
+            }}>
+              <option value="member">Gym member</option>
+              <option value="walk_in">Walk-in</option>
+            </select>
+          </label>
+          {walkIn ? (
+            <label>
+              Walk-in username
+              <input required maxLength={80} value={walkInUsername} onChange={(e) => setWalkInUsername(e.target.value)} />
+            </label>
+          ) : (
+          <>
           <label>
             Member
             <select
@@ -621,13 +644,15 @@ function PaymentForm({
             </strong>
             {person && !due && ' - no outstanding fee in this currency.'}
           </p>
+          </>
+          )}
           <label>
-            Total payment received
+            {walkIn ? 'Total payment received (PHP)' : 'Total payment received'}
             <input
               required
               type="number"
               min="0.01"
-              max={Math.min(due, 999999)}
+              max={maxAmount}
               step="0.01"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
@@ -667,7 +692,7 @@ function PaymentForm({
           <button
             type="submit"
             className="gg-primary"
-            disabled={!selected || !due || !amount || Number(amount) > due}
+            disabled={!canSubmit}
           >
             Record payment
           </button>
