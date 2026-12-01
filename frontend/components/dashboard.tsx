@@ -36,6 +36,7 @@ import { useHomeTheme } from './home-theme-preview'
 import { FooterSocialIcon } from './footer-social-icon'
 import { SettingsWorkspace } from './settings-workspace'
 import { SyncFox } from './sync-fox'
+import { StreakPetLobby } from './streak-pet-lobby'
 import { CoachChat } from './coach-chat'
 import { HeaderNotifications } from './header-notifications'
 import { AccountPreview } from './account-preview'
@@ -78,7 +79,7 @@ import {
   Zap,
 } from 'lucide-react'
 
-type Section = 'home' | 'plans' | 'library' | 'social' | 'progress' | 'settings'
+type Section = 'home' | 'plans' | 'library' | 'social' | 'progress' | 'settings' | 'streak-pet'
 type PlanTab = 'plan' | 'playlist' | 'library'
 
 const navItems: { id: Section; label: string; description: string; icon: typeof Home }[] = [
@@ -113,6 +114,7 @@ function App({ userName: initialUserName, userEmail }: { userName: string; userE
   const timeZone = profile?.timeZone || 'Asia/Manila'
   const navigation = usePlaylistNavigation()
   const [active, setActiveState] = useState<Section>('home')
+  const petReturn = useRef<Section>('home')
   const [planTab, setPlanTabState] = useState<PlanTab>('plan')
   const setActive = async (section: Section) => { if ((section !== active || notificationDestination !== null) && (await navigation?.current() ?? true)) { setHomeTarget(null); if(notificationDestination){setNotificationDestination(null);setNotificationVersion(value=>value+1)} setActiveState(section) } }
   const setPlanTab = async (tab: PlanTab) => { if (tab !== planTab && (await navigation?.current() ?? true)) setPlanTabState(tab) }
@@ -200,6 +202,7 @@ function App({ userName: initialUserName, userEmail }: { userName: string; userE
 
         {active === 'home' && <><HomeView displayName={firstName} timeZone={timeZone} onOpen={openFromHome} /></>}
         {active === 'plans' && <PlansWorkspace key={notificationVersion} tab={planTab} setTab={setPlanTab} initialMode={homeTarget?.mode} focusWater={homeTarget?.water} initialDate={notificationDestination?.page==='plans'?notificationDestination.date:undefined} />}
+        {active === 'streak-pet' && <StreakPetLobby onBack={() => { setActiveState(petReturn.current); window.scrollTo(0, 0) }} />}
         {active === 'library' && <LibraryView />}
         {active === 'social' && <SocialView key={notificationVersion} initialSection={notificationDestination?.page==='social'?(notificationDestination.gymId?'gyms':notificationDestination.kind):homeTarget?.socialSection} initialGymId={notificationDestination?.gymId} initialGymTab={notificationDestination?.gymTab} initialPostId={notificationDestination?.page==='social'?notificationDestination.postId:undefined} />}
         {active === 'progress' && <ProgressWorkspace key={notificationVersion} initialTab={homeTarget?.progressTab} userName={userName} />}
@@ -210,7 +213,7 @@ function App({ userName: initialUserName, userEmail }: { userName: string; userE
       <nav className={`mobile-nav${navHidden ? ' nav-hidden' : ''}`} aria-label="Bottom navigation" aria-hidden={navHidden} inert={navOpen || navHidden}>{[navItems.slice(0, 2), navItems.slice(2)].map((items, index) => <div className="nav-page-group" key={index}>{items.map(({ id, label, icon: Icon }) => <button key={id} className={active === id ? 'active' : ''} aria-current={active === id ? 'page' : undefined} aria-label={label} onClick={() => setActive(id)}><Icon size={20} /><span>{label}</span></button>)}</div>)}<button className="nav-playlist" aria-label="Open playlist" title="Open playlist" onClick={() => { setPlanTab('playlist'); setActive('plans'); setNavHidden(false); window.scrollTo(0, 0) }}><Play size={23} fill="currentColor" /></button></nav>
 
       <CoachChat />
-      <SyncFox name={firstName} suppressed={navOpen || accountOpen} onSettings={() => { void (async () => { if (!(await navigation?.current() ?? true)) return; setHomeTarget(null); setNotificationDestination(null); setActiveState('settings'); window.scrollTo(0, 0) })() }} onOnboarding={() => { void (async () => { if (await navigation?.current() ?? true) window.location.assign('/onboarding') })() }} />
+      <SyncFox onStreakPet={() => { void (async () => { if (!(await navigation?.current() ?? true)) return; if (active !== 'streak-pet') petReturn.current = active; setHomeTarget(null); setNotificationDestination(null); setActiveState('streak-pet'); window.scrollTo(0, 0) })() }} name={firstName} suppressed={navOpen || accountOpen} onSettings={() => { void (async () => { if (!(await navigation?.current() ?? true)) return; setHomeTarget(null); setNotificationDestination(null); setActiveState('settings'); window.scrollTo(0, 0) })() }} onOnboarding={() => { void (async () => { if (await navigation?.current() ?? true) window.location.assign('/onboarding') })() }} />
     </main>
   )
 }

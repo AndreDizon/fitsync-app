@@ -15,12 +15,12 @@ const clamp = (point: Point) => {
     y: Math.max(verticalClearance, Math.min(window.innerHeight - foxSize() - verticalClearance, point.y)) }
 }
 
-export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: {
-  name: string; onSettings: () => void; onOnboarding: () => void; suppressed?: boolean;
+export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppressed = false }: {
+  name: string; onSettings: () => void; onOnboarding: () => void; onStreakPet?: () => void; suppressed?: boolean;
 }) {
   const [enabled, setEnabled] = useSyncFoxPreference()
   const [point, setPoint] = useState<Point | null>(null)
-  const [open, setOpen] = useState(false), [pet, setPet] = useState(false)
+  const [open, setOpen] = useState(false)
   const [state, setState] = useState('idle'), [reduced, setReduced] = useState(false), [modal, setModal] = useState(false)
   const root = useRef<HTMLDivElement>(null), launcher = useRef<HTMLButtonElement>(null), closeButton = useRef<HTMLButtonElement>(null)
   const drag = useRef<{ id: number; origin: Point; start: Point; moved: boolean } | null>(null)
@@ -93,7 +93,7 @@ export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: 
   }, [enabled, open])
 
   useEffect(() => {
-    if (suppressed || modal || !enabled) { setOpen(false); setPet(false) }
+    if (suppressed || modal || !enabled) { setOpen(false);  }
     if ((suppressed || modal) && celebrating.current) queuedCelebration.current = true
     if (!suppressed && !modal && enabled && queuedCelebration.current) {
       queuedCelebration.current = false
@@ -122,7 +122,7 @@ export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: 
   const bubbleStyle = { width: bubbleWidth, maxHeight: maxBubbleHeight,
     left: rightSide ? point.x - gap - bubbleWidth : point.x + size + gap,
     top: Math.max(margin, Math.min(preferredTop, window.innerHeight - Math.min(bubbleHeight, maxBubbleHeight) - margin)) }
-  function action(callback: () => void) { setOpen(false); setPet(false); callback() }
+  function action(callback: () => void) { setOpen(false);  callback() }
   return createPortal(<div ref={root} className="sync-fox" data-state={state}>
     {open && <section ref={bubble} className="sync-fox-bubble" style={bubbleStyle} id="sync-fox-shortcuts" role="dialog" aria-label="Sync the fox shortcuts">
       <header><div><h2>Hi{name ? ', ' + name : ''}!</h2><p>I’m Sync. Where shall we go?</p></div><button ref={closeButton} aria-label="Close fox shortcuts" onClick={() => { setOpen(false); launcher.current?.focus() }}><X size={18}/></button></header>
@@ -130,16 +130,15 @@ export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: 
         <button onClick={() => action(() => window.dispatchEvent(new Event(openCoachChatEvent)))}><Sparkles size={19}/><span>Ask AI chat<small>Workouts, meals & meal photos</small></span><ArrowUpRight size={16}/></button>
         <button onClick={() => action(onSettings)}><Settings size={19}/><span>Settings</span><ArrowUpRight size={16}/></button>
         <button onClick={() => action(onOnboarding)}><SlidersHorizontal size={19}/><span>Onboarding & preferences</span><ArrowUpRight size={16}/></button>
-        <button aria-expanded={pet} onClick={() => setPet(value => !value)}><Flame size={19}/><span>Streak pet<small>Coming soon</small></span></button>
+        <button onClick={() => action(onStreakPet || (() => {}))}><Flame size={19}/><span>Streak pet<small>Hatch & grow your companions</small></span><ArrowUpRight size={16}/></button>
       </nav>
-      {pet && <p className="sync-fox-coming" role="status">Your streak pet is on its way. Keep building your routine!</p>}
       <footer><button onClick={() => setEnabled(false)}><Power size={16}/>Turn off Sync the fox</button><p>Turn me on again in Settings → Sync the fox.</p></footer>
     </section>}
-    <button ref={launcher} className="sync-fox-launcher" style={{ left: point.x, top: point.y, width: size, height: size }} aria-label="Sync the fox shortcuts" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? 'sync-fox-shortcuts' : undefined} title="Sync the fox · drag to move" onClick={event => { if (event.detail !== 0 && didDrag.current) { didDrag.current = false; return } setPet(false); setOpen(value => !value) }}
+    <button ref={launcher} className="sync-fox-launcher" style={{ left: point.x, top: point.y, width: size, height: size }} aria-label="Sync the fox shortcuts" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? 'sync-fox-shortcuts' : undefined} title="Sync the fox · drag to move" onClick={event => { if (event.detail !== 0 && didDrag.current) { didDrag.current = false; return }  setOpen(value => !value) }}
       onKeyDown={event => { const delta: Record<string, Point> = { ArrowLeft: { x: -window.innerWidth, y: 0 }, ArrowRight: { x: window.innerWidth, y: 0 }, ArrowUp: { x: 0, y: -20 }, ArrowDown: { x: 0, y: 20 } }; if (delta[event.key]) { event.preventDefault(); dock({ x: point.x + delta[event.key].x, y: point.y + delta[event.key].y }) } }}
       onPointerDown={event => { if (event.button !== 0) return; const bounds = event.currentTarget.getBoundingClientRect(); snapAnimation.current?.cancel(); const origin = { x: bounds.left, y: bounds.top }; setPoint(origin); drag.current = { id: event.pointerId, origin, start: { x: event.clientX, y: event.clientY }, moved: false }; didDrag.current = false; event.currentTarget.setPointerCapture(event.pointerId) }}
       onPointerMove={event => { const current = drag.current; if (!current || current.id !== event.pointerId) return; const x = event.clientX - current.start.x, y = event.clientY - current.start.y; if (Math.abs(x) + Math.abs(y) > 8) current.moved = true; if (current.moved) { setOpen(false); setPoint(clamp({ x: current.origin.x + x, y: current.origin.y + y })) } }}
-      onPointerUp={event => { if (drag.current?.id === event.pointerId) { const current = drag.current; const moved = current.moved; didDrag.current = moved; drag.current = null; if (moved) dock({ x: current.origin.x + event.clientX - current.start.x, y: current.origin.y + event.clientY - current.start.y }); event.currentTarget.releasePointerCapture(event.pointerId); if (event.pointerType === 'touch' && !moved) { event.preventDefault(); didDrag.current = true; setPet(false); setOpen(value => !value) } } }} onPointerCancel={() => { drag.current = null; didDrag.current = true; dock(point) }}>
+      onPointerUp={event => { if (drag.current?.id === event.pointerId) { const current = drag.current; const moved = current.moved; didDrag.current = moved; drag.current = null; if (moved) dock({ x: current.origin.x + event.clientX - current.start.x, y: current.origin.y + event.clientY - current.start.y }); event.currentTarget.releasePointerCapture(event.pointerId); if (event.pointerType === 'touch' && !moved) { event.preventDefault(); didDrag.current = true;  setOpen(value => !value) } } }} onPointerCancel={() => { drag.current = null; didDrag.current = true; dock(point) }}>
       <img src={'/mascot/sync/' + (reduced ? 'idle-still.png' : state + '.webp')} width={size} height={size} alt="" draggable={false}/>
     </button>
   </div>, document.body)

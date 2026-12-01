@@ -1655,3 +1655,29 @@
  .theme-default .plan-workspace .plans-mascot-hero .plan-hero-mascot,
  .theme-default .social-flow .social-hero-card .social-hero-art{left:75%}
 }
+
+/* Let desktop banners and their tabs determine the frame height together.
+   A fixed outer height leaves a growing empty band when the banner scales down. */
+@media (min-width: 900px) {
+  .theme-default .plan-workspace .plan-hero-frame,
+  .theme-default .progress-workspace .pr-hero-frame {
+    height: auto;
+    min-height: 0;
+    gap: clamp(24px, 3cqw, 40px);
+  }
+
+  .theme-default .plan-workspace .plan-hero-frame > .plans-mascot-hero,
+  .theme-default .progress-workspace .pr-hero-frame > .pr-hero {
+    flex-shrink: 0;
+  }
+
+  .theme-default .plan-workspace .plan-hero-frame > .plan-tabs,
+  .theme-default .progress-workspace .pr-hero-frame > .pr-tabs-bar {
+    margin-top: 0;
+  }
+
+  .theme-default .home-page .home-greeting-frame .greeting-with-mascot {
+    height: min(43cqw, 500px);
+    min-height: 0;
+  }
+}

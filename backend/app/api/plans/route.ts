@@ -1,6 +1,7 @@
 import { authenticate } from '../../../lib/auth'
 import { readPlaylistBody } from '../../../lib/playlist-body'
 import { blankWeek, parsePlanWeek } from '../../../../shared/daily-plans'
+import { completedPetActivities, creditPetActivities } from '../../../lib/streak-pet-activity'
 export const dynamic = 'force-dynamic'
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
 export async function GET(request: Request) {
@@ -22,5 +23,12 @@ export async function PUT(request: Request) {
   const { data, error } = await query.select('document,revision').maybeSingle()
   if (error?.code === '23505' || !error && !data) return json({ error: 'This week changed on another device. Your local edits are kept; reload the account version to resolve.' }, 409)
   if (error) return json({ error: 'Unable to save this week. Check the daily plan database migration.' }, 503)
+  // Plan saving remains independent of optional pet setup; lobby refresh retries
+  // any missed credits using the same deduplicated event keys.
+  const zone = auth.user!.user_metadata?.fitsync_onboarding?.timeZone || 'Asia/Manila'
+  let today: string
+  try { today = new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date()) }
+  catch { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date()) }
+  await creditPetActivities(auth.user!.id, completedPetActivities(document, today)).catch(() => {})
   return json({ data: { ...data!.document, revision: data!.revision }, userId: auth.user!.id })
 }
