@@ -76,7 +76,7 @@ export const milestones=[
     "category": "consistency",
     "code": "streak60",
     "name": "In it together",
-    "description": "Reach a 60-day app streak",
+    "description": "Build an app streak of 60 days or more",
     "metric": "best",
     "target": 60
   },
@@ -124,7 +124,7 @@ export const milestones=[
     "category": "tasks",
     "code": "todo500",
     "name": "Five hundred wins",
-    "description": "Complete 500 tasks",
+    "description": "Complete 500 or more tasks",
     "metric": "todos",
     "target": 500
   },
@@ -172,7 +172,7 @@ export const milestones=[
     "category": "training",
     "code": "workout100",
     "name": "Built through practice",
-    "description": "Finish 100 workout days",
+    "description": "Finish 100 or more workout days",
     "metric": "workouts",
     "target": 100
   },
@@ -220,7 +220,7 @@ export const milestones=[
     "category": "nutrition",
     "code": "food250",
     "name": "Mindful routine",
-    "description": "Mark 250 food entries done",
+    "description": "Mark 250 or more food entries done",
     "metric": "foods",
     "target": 250
   },
@@ -268,7 +268,7 @@ export const milestones=[
     "category": "journal",
     "code": "journal60",
     "name": "Your evolving story",
-    "description": "Log measurements or a check-in on 60 distinct days",
+    "description": "Log measurements or a check-in on 60 or more distinct days",
     "metric": "journalDays",
     "target": 60
   }

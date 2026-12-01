@@ -81,16 +81,16 @@ const sections = [
     note: "Review visits, confirm check-ins and schedule activities.",
   },
   {
-    id: "plans",
-    label: "Plans & assignments",
-    Icon: ClipboardList,
-    note: "Create plans, apply them and renew members.",
-  },
-  {
     id: "discussion",
     label: "Discussion",
     Icon: MessageCircle,
     note: "Chat, announcements and shared workouts.",
+  },
+  {
+    id: "plans",
+    label: "Plans & assignments",
+    Icon: ClipboardList,
+    note: "Create plans, apply them and renew members.",
   },
   {
     id: "payments",

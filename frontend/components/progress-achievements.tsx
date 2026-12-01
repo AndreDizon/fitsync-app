@@ -18,6 +18,14 @@ const categories = [
   { id: 'journal', name: 'Your journal', description: 'Distinct days with a measurement or wellness check-in.', Icon: NotebookPen },
 ] as const
 
+const recordedLabels = {
+  best: 'days in your best app streak',
+  todos: 'tasks completed',
+  workouts: 'workout days finished',
+  foods: 'food entries marked done',
+  journalDays: 'journal days logged',
+  visits: 'days visited',
+} satisfies Record<typeof milestones[number]['metric'], string>
 
 function CategoryHeaderArt({ category }: { category: string }) {
   return <svg className="ach-category-art" viewBox="0 0 440 120" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true"><g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
@@ -92,11 +100,14 @@ export function ProgressAchievements({ statusControl, stats, awards, offline, si
       const badges = visible.filter(badge => badge.category === group.id)
       if (!badges.length) return null
       return <section className={'ach-category ach-' + group.id} key={group.id} aria-labelledby={'ach-heading-' + group.id}><header><CategoryHeaderArt category={group.id}/><group.Icon size={22}/><div><h3 id={'ach-heading-' + group.id}>{group.name}</h3><p>{group.description}</p></div><span>{milestones.filter(badge => badge.category === group.id && earned.has(badge.code)).length} / 6 unlocked</span></header><div className="ach-grid">{badges.map((badge) => {
-        const unlocked = earned.has(badge.code), count = Math.min(stats[badge.metric], badge.target), ready = count >= badge.target
+        const unlocked = earned.has(badge.code), count = stats[badge.metric], ready = count >= badge.target
         const earnedDate = earned.get(badge.code)?.slice(0, 10)
         const savedAward=awards.find(award=>award.code===badge.code), claimed=!!savedAward?.claimed_at
-        const tier=milestones.filter(item=>item.category===group.id).findIndex(item=>item.code===badge.code)+1
-        return <article key={badge.code} data-metal={tier <= 2 ? 'bronze' : tier <= 4 ? 'silver' : 'gold'} className={unlocked ? 'is-earned' : ''}><div className="ach-badge"><AchievementEmblem category={badge.category} tier={tier} earned={unlocked}/></div><span className="ach-state">{unlocked ? <Check size={13}/> : <LockKeyhole size={12}/>} {claimed ? 'Claimed' : unlocked ? 'Ready to claim' : ready ? 'Awaiting sync' : 'Still to earn'}</span><h4>{badge.name}</h4><p>{badge.description}.</p><div className="ach-card-footer"><progress max={badge.target} value={unlocked ? badge.target : count} aria-label={badge.description}/><span className={unlocked && earnedDate ? 'ach-earned-date' : undefined}>{unlocked && earnedDate ? 'Earned ' + new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(earnedDate + 'T12:00:00Z')) : count + ' / ' + badge.target + ' recorded'}</span>{unlocked && <button className="ach-claim" type="button" disabled={!!claiming || (!claimed && (offline || !signedIn))} onClick={() => claimed && savedAward ? setSelected({badge,award:savedAward}) : void claim(badge)}>{claiming===badge.code ? 'Claiming…' : <><span className="ach-action-full">{claimed ? 'View share card' : 'Claim achievement'}</span><span className="ach-action-compact" aria-hidden="true">{claimed ? 'Share' : 'Claim'}</span></>}</button>}{claimError?.code===badge.code && <p role="alert" className="ach-claim-error">{claimError.message}</p>}</div></article>
+        const categoryMilestones = milestones.filter(item => item.category === group.id)
+        const tier = categoryMilestones.findIndex(item => item.code === badge.code) + 1
+        const ongoing = tier === categoryMilestones.length && (ready || unlocked)
+        const recorded = count.toLocaleString()
+        return <article key={badge.code} data-metal={tier <= 2 ? 'bronze' : tier <= 4 ? 'silver' : 'gold'} className={unlocked ? 'is-earned' : ''}><div className="ach-badge"><AchievementEmblem category={badge.category} tier={tier} earned={unlocked}/></div><span className="ach-state">{unlocked ? <Check size={13}/> : <LockKeyhole size={12}/>} {claimed ? 'Claimed' : unlocked ? 'Ready to claim' : ready ? 'Awaiting sync' : 'Still to earn'}</span><h4>{badge.name}</h4><p>{badge.description}.</p><div className="ach-card-footer">{ongoing ? <span>{recorded + ' ' + recordedLabels[badge.metric]}</span> : <progress max={badge.target} value={unlocked ? badge.target : Math.min(count, badge.target)} aria-label={badge.description}/>}{(!ongoing || (unlocked && earnedDate)) && <span className={unlocked && earnedDate ? 'ach-earned-date' : undefined}>{unlocked && earnedDate ? 'Earned ' + new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(earnedDate + 'T12:00:00Z')) : Math.min(count, badge.target) + ' / ' + badge.target + ' recorded'}</span>}{unlocked && <button className="ach-claim" type="button" disabled={!!claiming || (!claimed && (offline || !signedIn))} onClick={() => claimed && savedAward ? setSelected({badge,award:savedAward}) : void claim(badge)}>{claiming===badge.code ? 'Claiming…' : <><span className="ach-action-full">{claimed ? 'View share card' : 'Claim achievement'}</span><span className="ach-action-compact" aria-hidden="true">{claimed ? 'Share' : 'Claim'}</span></>}</button>}{claimError?.code===badge.code && <p role="alert" className="ach-claim-error">{claimError.message}</p>}</div></article>
       })}</div></section>
     })}</div>})}
     {!visible.length && <div className="ach-empty"><Award size={28}/><h3>{status === 'unclaimed' && total > 0 ? 'You’re all caught up' : status === 'earned' || status === 'unclaimed' ? 'Your first milestone is ahead' : 'Nothing left in this view'}</h3><p>Choose another status or category, or return to the full collection.</p><button type="button" onClick={resetFilters}>Show all achievements</button></div>}
