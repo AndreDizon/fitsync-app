@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowRight, FileCheck2, ShieldCheck, ExternalLink, RefreshCw, UserPlus } from 'lucide-react'
+import { ArrowRight, FileCheck2, FileText, ShieldCheck, ExternalLink, RefreshCw, Upload, UserPlus } from 'lucide-react'
 import { AdminModal } from './gym-admin-primitives'
 import { HistoryDateFilter, HistoryPagination } from './gym-history-filter'
 import '@/app/gym-owner-access.css'
@@ -21,19 +21,74 @@ export async function verification<T>(action: string, doc: Record<string, unknow
  return data
 }
 const date = (value: string) => new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value))
+const evidenceTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+const maxEvidenceBytes = 3 * 1024 * 1024
+const maxEvidenceFiles = 3
+const evidenceSize = (bytes: number) => bytes >= 1024 * 1024
+ ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+ : bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`
 
 export function GymOwnerAccess({ onPermission, onOpenManagement }: { onPermission: (allowed: boolean) => void; onOpenManagement: () => void }) {
  const [access,setAccess] = useState<Access|null>(null), [error,setError] = useState(''), [open,setOpen] = useState(false), [busy,setBusy] = useState(false), [version,setVersion] = useState(0)
+ const [files, setFiles] = useState<File[]>([])
+ const [fileError, setFileError] = useState('')
+ const [showLink, setShowLink] = useState(false)
+ const [registrationLink, setRegistrationLink] = useState('')
+ const [linkError, setLinkError] = useState('')
+ const fileBytes = files.reduce((sum, file) => sum + file.size, 0)
  useEffect(() => {
   const abort = new AbortController(); onPermission(false); setError('')
   verification<Access>('status',{},abort.signal).then(value => {if(!abort.signal.aborted){setAccess(value);onPermission(value.canCreate)}}).catch(e => {if(!abort.signal.aborted)setError(e.message)})
   return () => abort.abort()
  },[onPermission,version])
+ function openApplication() {
+  setError('')
+  setFiles([])
+  setFileError('')
+  setShowLink(Boolean(access?.request?.registration_url))
+  setRegistrationLink(access?.request?.registration_url ?? '')
+  setLinkError('')
+  setOpen(true)
+ }
+ function addFiles(selected: File[]) {
+  if (!selected.length) return
+  const next = [...files]
+  for (const file of selected) {
+   if (!file.size) return setFileError(`“${file.name}” is empty. Choose a file with content.`)
+   const knownType = evidenceTypes.includes(file.type) ||
+    ((!file.type || file.type === 'application/octet-stream') && /\.(pdf|jpe?g|png|webp)$/i.test(file.name))
+   if (!knownType) return setFileError(`“${file.name}” is unsupported. Choose a PDF, JPG, PNG or WebP file.`)
+   if (!next.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) next.push(file)
+  }
+  if (next.length > maxEvidenceFiles) return setFileError('Choose up to three files. Remove a selected file or choose fewer files.')
+  if (next.reduce((sum, file) => sum + file.size, 0) > maxEvidenceBytes) {
+   return setFileError('The files are over 3 MB combined. Remove a file or choose a smaller one.')
+  }
+  setFiles(next)
+  setFileError('')
+  setError('')
+ }
  async function submit(form: HTMLFormElement) {
+  const body = new FormData(form)
+  const link = String(body.get('registrationUrl') ?? '').trim().replace(/^https:/i, 'https:')
+  setError('')
+  setLinkError('')
+  if (link && (!/^https:\/\/\S+$/.test(link) || !URL.canParse(link))) {
+   setLinkError('Enter a public HTTPS link, or remove it to submit with your documents.')
+   form.querySelector<HTMLInputElement>('[name="registrationUrl"]')?.focus()
+   return
+  }
+  if (!link && !files.length) {
+   setError('Add a supporting document or a public registration link to submit.')
+   return
+  }
+  body.set('registrationUrl', link)
+  files.forEach(file => body.append('documents', file))
   setBusy(true);setError('')
   try {
-   const response = await fetch('/api/gym-verification',{method:'POST',body:new FormData(form),signal:AbortSignal.timeout(60000)})
-   const data = await response.json(); if(!response.ok)throw new Error(data.error || 'Could not submit verification.')
+   const response = await fetch('/api/gym-verification',{method:'POST',body,signal:AbortSignal.timeout(60000)})
+   const data = await response.json().catch(() => null)
+   if(!response.ok || !data)throw new Error(data?.error || 'Could not submit verification. Please try again.')
    setAccess(data);onPermission(data.canCreate);setOpen(false)
   } catch(e) {setError((e as Error).message)} finally {setBusy(false)}
  }
@@ -44,7 +99,7 @@ export function GymOwnerAccess({ onPermission, onOpenManagement }: { onPermissio
    <FileCheck2 size={25} aria-hidden="true"/><div><h3>{access.request?.status==='approved'?'Gym owner verified':access.request?.status==='pending'?'Owner verification pending':access.request?.status==='revoked'?'Gym creation access revoked':'Verify your gym ownership'}</h3>
    <p>{access.request?.status==='approved'?'You can create gyms from this account.':access.request?.status==='pending'?'Your documents are awaiting an administrator’s review. You can still join and use other gyms.':access.request?.status==='revoked'?'Contact a platform administrator about your verification. Existing gyms remain available.':'Submit proof of gym ownership or a public business registration record before creating a gym.'}</p>
    {access.request?.review_note&&<p><strong>Review note:</strong> {access.request.review_note}</p>}</div>
-   {(!access.request||access.request.status==='rejected')&&<button type="button" className="gg-primary" onClick={()=>{setError('');setOpen(true)}}>{access.request?'Submit again':'Verify ownership'}</button>}
+   {(!access.request||access.request.status==='rejected')&&<button type="button" className="gg-primary" onClick={openApplication}>{access.request?'Submit again':'Verify ownership'}</button>}
    {access.request?.status==='pending'&&<button type="button" aria-label="Refresh verification status" onClick={()=>setVersion(v=>v+1)}><RefreshCw size={17}/></button>}
   </div>}
   {open&&<AdminModal title="Verify gym ownership" busy={busy} onClose={()=>setOpen(false)}>
@@ -53,11 +108,39 @@ export function GymOwnerAccess({ onPermission, onOpenManagement }: { onPermissio
     {error&&<p className="gg-feedback gg-error" role="alert">{error}</p>}
     <label>Registered gym / business name<input name="businessName" required minLength={3} maxLength={100} defaultValue={access?.request?.business_name}/></label>
     <label>Business address<textarea name="address" required minLength={5} maxLength={300} rows={2} defaultValue={access?.request?.address}/></label>
-    <label>Public business registration record<input name="registrationUrl" type="url" pattern="https://.*" maxLength={1000} placeholder="https://..." defaultValue={access?.request?.registration_url}/></label>
-    <label>Supporting documents<input name="documents" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp"/></label>
-    <p className="gg-small">Provide a public registration link or upload up to 3 PDF/image files (3 MB total). Business permits, registration certificates or ownership/authorization documents may help. Cover unrelated IDs, payment details and sensitive personal information.</p>
+    <div className="gov-upload">
+     <label className="gov-file-picker">
+      <input type="file" multiple accept={evidenceTypes.join(',')} aria-label="Add supporting documents" aria-describedby="gov-file-help" onChange={e=>{
+       addFiles(Array.from(e.currentTarget.files ?? []))
+       e.currentTarget.value = ''
+      }}/>
+      <span className="gov-file-button"><Upload size={17} aria-hidden="true"/> {files.length ? 'Add more documents' : 'Add supporting documents'}</span>
+     </label>
+     <p id="gov-file-help" className="gg-small">PDF, JPG, PNG or WebP. Up to 3 files, 3 MB combined. You can also provide a public registration link below.</p>
+     {files.length > 0 && <ul className="gov-file-list" aria-label="Selected documents">{files.map((file, index) =>
+      <li key={index}><FileText size={17} aria-hidden="true"/><span>{file.name}<small>{evidenceSize(file.size)}</small></span>
+       <button type="button" aria-label={`Remove ${file.name}`} onClick={()=>{
+        setFiles(files.filter((_, position) => position !== index))
+        setFileError('')
+       }}>Remove</button>
+      </li>)}</ul>}
+     <p className="gg-small gov-file-status" role="status">{files.length > 0 && `${files.length} of 3 files selected · ${evidenceSize(fileBytes)} total`}</p>
+     {fileError && <p className="gg-feedback gg-error" role="alert">{fileError}</p>}
+    </div>
+    <div className="gov-link">
+     {showLink && <label>Public registration link (optional)<input name="registrationUrl" type="text" inputMode="url" maxLength={1000} placeholder="https://..." value={registrationLink} aria-invalid={Boolean(linkError)} aria-describedby={linkError ? 'gov-link-error' : undefined} onChange={e=>{
+      setRegistrationLink(e.target.value)
+      setLinkError('')
+     }}/></label>}
+     {linkError && <p id="gov-link-error" className="gg-feedback gg-error" role="alert">{linkError}</p>}
+     <button type="button" onClick={()=>{
+      if (showLink) setRegistrationLink('')
+      setShowLink(!showLink)
+      setLinkError('')
+     }}>{showLink ? 'Remove registration link' : 'Add a public registration link (optional)'}</button>
+    </div>
     <label>Notes for the reviewer<textarea name="notes" maxLength={1000} rows={3} defaultValue={access?.request?.notes} placeholder="Explain how the record identifies you as the owner or authorized operator."/></label>
-    <p className="gg-small">Evidence is private to you and platform administrators. Approval is an administrative review, not government certification.</p>
+    <p className="gg-small">Evidence is private to you and platform administrators. Cover unrelated IDs, payment details and sensitive personal information before uploading.</p>
     <button className="gg-primary" type="submit">{busy?'Submitting...':'Submit for review'}</button>
    </fieldset></form>
   </AdminModal>}

@@ -15,7 +15,21 @@
 .gov-form,.gov-form fieldset{display:grid;gap:16px;min-width:0;margin:0;padding:0;border:0}
 .gov-form label,.gov-status-filter{display:grid;gap:8px;font-size:14px;font-weight:650}
 .gov-form :is(input,textarea),.gov-status-filter select{width:100%;min-width:0;padding:12px;border:1px solid #c5d2ce;border-radius:12px;background:#fff;color:#283c36;font:inherit;font-size:16px;line-height:1.4}
-.gov-form input[type=file]{font-size:14px}.gov-form p{margin:0;line-height:1.65}.gov-form fieldset>button{justify-self:start}
+.gov-form p{margin:0;line-height:1.65}.gov-form fieldset>button{justify-self:start}
+.gov-upload,.gov-link{display:grid;gap:8px;min-width:0;justify-items:start}
+.gov-upload .gov-file-picker{position:relative;display:inline-grid;max-width:100%;cursor:pointer}
+.gov-file-picker input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;cursor:pointer}
+.gov-file-button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:10px 14px;border:1px solid #b6cadd;border-radius:10px;background:#edf4fa;color:#294b69}
+.gov-file-picker:hover .gov-file-button{background:#e1edf7}
+.gov-file-picker:focus-within .gov-file-button{outline:3px solid #b38b1c;outline-offset:3px}
+.gov-form fieldset:disabled .gov-file-picker{opacity:.55;cursor:default}
+.gov-file-list{display:grid;gap:6px;width:100%;padding:0;margin:0;list-style:none}
+.gov-file-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:5px 8px 5px 12px;border:1px solid #d4dfec;border-radius:10px;background:#f1f6fc;color:#294b69;font-size:14px}
+.gov-file-list li>span{overflow-wrap:anywhere}
+.gov-file-list small{display:block}
+.gov-file-status:empty{height:0;overflow:hidden}
+.gov-link>label{width:100%}
+.gov-link input[aria-invalid=true]{border-color:#ad5344}
 .gov-review{display:grid;gap:18px;min-width:0}.gov-review h3,.gov-review p{margin:0}.gov-review p{line-height:1.65}.gov-status-filter{max-width:260px}
 .gov-table{overflow:auto;border:1px solid #d4dfe5;border-radius:14px}.gov-table table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
 .gov-table th{background:#eaf1f7;color:#315473}.gov-table :is(th,td){padding:14px 16px;line-height:1.5;border-bottom:1px solid #dce4e7}.gov-table td{background:#fff;color:#2b3934;overflow-wrap:anywhere;max-width:260px}.gov-table tr:last-child td{border-bottom:0}
