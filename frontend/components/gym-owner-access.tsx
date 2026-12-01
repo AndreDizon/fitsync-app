@@ -112,12 +112,11 @@ export function OwnerReview() {
  </>
 }
 
-export function AdminRoles({admins,busy,email,onEmail,onChange}:{admins:Administrator[];busy:boolean;email:string;onEmail:(value:string)=>void;onChange:(action:string,email:string)=>Promise<void>}) {
+export function AdminRoles({admins,busy,onChange}:{admins:Administrator[];busy:boolean;onChange:(action:string,email:string)=>Promise<void>}) {
  const [range,setRange]=useState({from:'',to:''}),[page,setPage]=useState(0)
  const filtered=admins.filter(row=>(!range.from||row.created_at.slice(0,10)>=range.from)&&(!range.to||row.created_at.slice(0,10)<=range.to))
  const currentPage=Math.min(page,Math.max(0,Math.ceil(filtered.length/10)-1))
- return <section className="gov-roles"><h3>Platform administrators</h3><p>Only you, the root administrator, can appoint or remove platform administrators. Gym owner approvals are managed in Owner requests.</p>
-  <form className="gov-form" onSubmit={e=>{e.preventDefault();void onChange('grant_admin',email)}}><label>Verified account email<input type="email" required maxLength={254} value={email} onChange={e=>onEmail(e.target.value)}/></label><button type="submit" disabled={busy} className="gg-primary">Appoint administrator</button></form>
+ return <section className="gov-roles"><h3>Platform administrators</h3><p>Only you, the root administrator, can remove platform administrator access. Gym owner approvals are managed in Owner requests.</p>
   <HistoryDateFilter label="Appointed date" zone="UTC" value={range} onChange={value=>{setRange(value);setPage(0)}}/>
   <div className="gov-table" role="region" aria-label="Platform administrators" tabIndex={0}><table><thead><tr><th>Account</th><th>Role</th><th>Appointed</th><th>Actions</th></tr></thead><tbody>{filtered.slice(currentPage*10,currentPage*10+10).map(row=><tr key={row.user_id}><td>{row.email}</td><td>{row.is_root?'Root admin':'Admin'}</td><td>{date(row.created_at)}</td><td>{row.is_root?'Protected':<button type="button" disabled={busy} onClick={()=>void onChange('remove_admin',row.email)}>Remove admin</button>}</td></tr>)}{!filtered.length&&<tr><td colSpan={4}>No administrators match these dates.</td></tr>}</tbody></table></div>
   <HistoryPagination page={currentPage} total={filtered.length} pageSize={10} onChange={setPage} label="Administrator pages" previousLabel="Previous" nextLabel="Next" always/>

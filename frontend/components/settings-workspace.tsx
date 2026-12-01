@@ -7,6 +7,7 @@ import { AccountSecuritySettings } from './account-security-settings'
 import { PlanSignout } from './plan-signout'
 import { scrollToProgressSection } from '@/lib/progress-section-navigation'
 import '@/app/settings-workspace.css'
+import { SyncFoxSetting } from './sync-fox'
 
 const appearances = homeThemes
 
@@ -60,6 +61,7 @@ export function SettingsWorkspace({ userName, userEmail, initials, theme, setThe
         </div>
       </details>
 
+      <SyncFoxSetting/>
       <NotificationSettings/>
       <AccountSecuritySettings/>
     </div>

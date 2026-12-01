@@ -18,7 +18,7 @@ The root account is bound to its verified Supabase Auth user ID during setup. Ed
 | Signed-in user | Join gyms; submit business evidence; see their own review status |
 | Verified gym owner | Create multiple gyms after approval |
 | Platform admin | Review private evidence, approve/reject requests, revoke future creation access, create gyms |
-| Root admin | All platform-admin permissions, plus appoint/remove platform admins, remove gym memberships and delete gym communities |
+| Root admin | All platform-admin permissions, plus remove platform-admin permissions and delete gym communities |
 
 These roles are separate from each gym’s admin, staff and member roles. Verification does not promote anyone inside an existing gym.
 
@@ -46,7 +46,11 @@ The lobby's administrator card opens a separate workspace. **Back to gyms** retu
 Run [20261201_gym_platform_management.sql](backend/migrations/20261201_gym_platform_management.sql) **after** the owner-verification migration to enable the new root controls. Deploy the frontend and backend together. This migration adds an audited root-only RPC; it does not remove existing accounts, gyms or memberships during setup.
 
 - **Owner requests:** available to platform admins and the root; review evidence, approve/reject requests and revoke future creation access.
-- **User management:** root only; appoint/remove platform administrator permissions and remove a selected user's membership from a selected gym. Removing platform access leaves gym roles unchanged. Removing a gym membership leaves the user's account and other gym memberships intact; existing gym departure triggers cancel active coverage while retaining recorded financial history. A gym owner cannot be removed until ownership is transferred, or the gym is deleted.
-- **Gym communities:** root only; permanently delete a gym and its related records. Requires the current gym name, a reason and a final confirmation. Personal FitSync accounts and other gyms remain intact.
+- **Manage admins:** root only; remove platform-administrator permissions. The root account is protected, and gym roles remain unchanged.
+- **Gym owners:** root only; permanently delete a gym and its related records. Requires the current gym name, a reason and a final confirmation. Personal FitSync accounts and other gyms remain intact.
 
-Every table has a UTC date filter and bottom pagination (10 records per page). Membership removals and gym deletions record the actor, affected user, gym ID/name and reason in the private verification audit. Root-only authorization runs inside PostgreSQL for listing and mutations, including direct RPC calls. The root account cannot lose its administrator role through these controls.
+Every table has a UTC date filter and bottom pagination (10 records per page). Gym deletions record the actor, affected user, gym ID/name and reason in the private verification audit. Root-only authorization runs inside PostgreSQL for listing and mutations, including direct RPC calls. The root account cannot lose its administrator role through these controls.
+
+## Restricted root-management scope
+
+For existing installations, run [20261201_gym_platform_management_scope.sql](backend/migrations/20261201_gym_platform_management_scope.sql) after the two earlier verification/management migrations. This update removes individual membership listing/removal and admin appointment from the platform RPCs. Setup does not delete any records. Root management supports admin demotion and deletion of an owner?s selected gym; owner verification remains available. Deploy the frontend and backend together.

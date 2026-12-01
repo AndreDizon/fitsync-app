@@ -1,4 +1,5 @@
 'use client'
+import { celebrateSyncFox } from '@/lib/sync-fox'
 
 import { ContentTitleLabel } from './content-title-label'
 
@@ -51,7 +52,7 @@ export function ProgressAchievements({ statusControl, stats, awards, offline, si
   async function claim(badge:typeof milestones[number]) {
     if(claiming)return
     setClaimError(null);setClaiming(badge.code)
-    try { const award=await onClaim(badge.code);setSelected({badge,award}) } catch(error) {setClaimError({code:badge.code,message:(error as Error).message})}finally{setClaiming('')}
+    try { const award=await onClaim(badge.code);celebrateSyncFox();setSelected({badge,award}) } catch(error) {setClaimError({code:badge.code,message:(error as Error).message})}finally{setClaiming('')}
   }
   const [category, setCategory] = useState('all')
   const [status, setStatus] = useState('all')

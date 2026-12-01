@@ -1,4 +1,5 @@
 'use client'
+import { celebrateSyncFox } from '@/lib/sync-fox'
 
 import { useConfirmation } from './confirm-dialog'
 import { SyncStatus } from './sync-status'
@@ -142,7 +143,17 @@ export function MyPlanWorkspace({ kind, focusWater = false, initialDate }: { kin
     const current = latest.current
     if (!current) return
     if (current.conflict) return setMessage('Resolve the account sync conflict before changing this week.')
-    try { const next = structuredClone(current.document); change(next); const saved = storeWeek(owner, next, current.token); latest.current = saved; setRecord(saved); setMessage(''); return true }
+    try {
+      const next = structuredClone(current.document)
+      change(next)
+      const completedTask = next.days.some((entry, index) =>
+        (['workout', 'nutrition'] as const).some(type => entry[type].items.some(item =>
+          item.done && current.document.days[index][type].items.some(previous => previous.id === item.id && !previous.done))))
+      const saved = storeWeek(owner, next, current.token)
+      latest.current = saved; setRecord(saved); setMessage('')
+      if (completedTask) celebrateSyncFox()
+      return true
+    }
     catch (error) { setMessage((error as Error).message) }
   }
   function setSchedule(schedule: DaySchedule) { setNotes([]); commit(next => { next.days[day][kind] = schedule }) }

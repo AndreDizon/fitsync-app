@@ -35,6 +35,8 @@ import '@/app/plan-card-materials.css'
 import { useHomeTheme } from './home-theme-preview'
 import { FooterSocialIcon } from './footer-social-icon'
 import { SettingsWorkspace } from './settings-workspace'
+import { SyncFox } from './sync-fox'
+import { CoachChat } from './coach-chat'
 import { HeaderNotifications } from './header-notifications'
 import { AccountPreview } from './account-preview'
 import { NotificationProvider, type NotificationTarget } from '@/lib/notifications'
@@ -207,6 +209,8 @@ function App({ userName: initialUserName, userEmail }: { userName: string; userE
 
       <nav className={`mobile-nav${navHidden ? ' nav-hidden' : ''}`} aria-label="Bottom navigation" aria-hidden={navHidden} inert={navOpen || navHidden}>{[navItems.slice(0, 2), navItems.slice(2)].map((items, index) => <div className="nav-page-group" key={index}>{items.map(({ id, label, icon: Icon }) => <button key={id} className={active === id ? 'active' : ''} aria-current={active === id ? 'page' : undefined} aria-label={label} onClick={() => setActive(id)}><Icon size={20} /><span>{label}</span></button>)}</div>)}<button className="nav-playlist" aria-label="Open playlist" title="Open playlist" onClick={() => { setPlanTab('playlist'); setActive('plans'); setNavHidden(false); window.scrollTo(0, 0) }}><Play size={23} fill="currentColor" /></button></nav>
 
+      <CoachChat />
+      <SyncFox name={firstName} suppressed={navOpen || accountOpen} onSettings={() => { void (async () => { if (!(await navigation?.current() ?? true)) return; setHomeTarget(null); setNotificationDestination(null); setActiveState('settings'); window.scrollTo(0, 0) })() }} onOnboarding={() => { void (async () => { if (await navigation?.current() ?? true) window.location.assign('/onboarding') })() }} />
     </main>
   )
 }

@@ -1,0 +1,109 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ArrowUpRight, Flame, Power, Settings, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { openCoachChatEvent, syncFoxCelebrateEvent, useSyncFoxPreference } from '@/lib/sync-fox'
+import '@/app/sync-fox.css'
+
+type Point = { x: number; y: number }
+const size = 88
+const clamp = (point: Point) => ({ x: Math.max(8, Math.min(window.innerWidth - size - 8, point.x)), y: Math.max(8, Math.min(window.innerHeight - size - 92, point.y)) })
+
+export function SyncFox({ name, onSettings, onOnboarding, suppressed = false }: {
+  name: string; onSettings: () => void; onOnboarding: () => void; suppressed?: boolean;
+}) {
+  const [enabled, setEnabled] = useSyncFoxPreference()
+  const [point, setPoint] = useState<Point | null>(null)
+  const [open, setOpen] = useState(false), [pet, setPet] = useState(false)
+  const [state, setState] = useState('idle'), [reduced, setReduced] = useState(false), [modal, setModal] = useState(false)
+  const root = useRef<HTMLDivElement>(null), launcher = useRef<HTMLButtonElement>(null), closeButton = useRef<HTMLButtonElement>(null)
+  const drag = useRef<{ id: number; origin: Point; start: Point; moved: boolean } | null>(null)
+  const didDrag = useRef(false), celebrating = useRef(false)
+  const queuedCelebration = useRef(false)
+
+  useEffect(() => {
+    setPoint(clamp({ x: window.innerWidth - size - 16, y: window.innerHeight - size - 110 }))
+    const resize = () => setPoint(previous => previous && clamp(previous))
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const motion = () => setReduced(media.matches)
+    motion(); media.addEventListener('change', motion); window.addEventListener('resize', resize)
+    const dialogs = () => setModal(!!document.querySelector('dialog[open], [aria-modal="true"]'))
+    const observer = new MutationObserver(dialogs)
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'aria-modal'] })
+    dialogs()
+    for (const name of ['idle', 'idle-wave', 'running', 'celebrate']) { const preload = new Image(); preload.src = '/mascot/sync/' + name + '.webp' }
+    return () => { observer.disconnect(); window.removeEventListener('resize', resize); media.removeEventListener('change', motion) }
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) return
+    setState('idle')
+    let scrollTimer: ReturnType<typeof setTimeout>, celebrationTimer: ReturnType<typeof setTimeout>
+    let alternate = false
+    const scroll = () => {
+      if (open || celebrating.current || drag.current) return
+      setState('running'); clearTimeout(scrollTimer)
+      scrollTimer = setTimeout(() => setState('idle'), 700)
+    }
+    const celebrate = () => {
+      celebrating.current = true; clearTimeout(scrollTimer); clearTimeout(celebrationTimer); setState('celebrate')
+      celebrationTimer = setTimeout(() => { celebrating.current = false; setState('idle') }, 3600)
+    }
+    const idleTimer = setInterval(() => {
+      if (!open && !celebrating.current && !drag.current) setState(current => current === 'running' ? current : ((alternate = !alternate) ? 'idle-wave' : 'idle'))
+    }, 12000)
+    window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener(syncFoxCelebrateEvent, celebrate)
+    return () => { clearTimeout(scrollTimer); clearTimeout(celebrationTimer); clearInterval(idleTimer); celebrating.current = false; window.removeEventListener('scroll', scroll); window.removeEventListener(syncFoxCelebrateEvent, celebrate) }
+  }, [enabled, open])
+
+  useEffect(() => {
+    if (suppressed || modal || !enabled) { setOpen(false); setPet(false) }
+    if ((suppressed || modal) && celebrating.current) queuedCelebration.current = true
+    if (!suppressed && !modal && enabled && queuedCelebration.current) {
+      queuedCelebration.current = false
+      window.dispatchEvent(new Event(syncFoxCelebrateEvent))
+    }
+  }, [suppressed, modal, enabled])
+
+  useEffect(() => {
+    if (!open) return
+    closeButton.current?.focus()
+    const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false) }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); launcher.current?.focus() } }
+    document.addEventListener('pointerdown', outside); document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
+  }, [open])
+
+  if (!enabled || !point || suppressed || modal) return null
+  const rightSide = point.x + size / 2 > window.innerWidth / 2
+  const bubbleStyle = { width: Math.min(310, window.innerWidth - 24), maxHeight: Math.max(160, window.innerHeight - 36),
+    left: rightSide ? Math.max(12, Math.min(point.x + size, window.innerWidth - 12) - Math.min(310, window.innerWidth - 24)) : Math.min(point.x, window.innerWidth - Math.min(310, window.innerWidth - 24) - 12),
+    ...(point.y >= 400 ? { bottom: window.innerHeight - point.y + 8 } : { top: Math.min(point.y + size + 8, window.innerHeight - 390) > 12 ? Math.min(point.y + size + 8, window.innerHeight - 390) : 12 }) }
+  function action(callback: () => void) { setOpen(false); setPet(false); callback() }
+  return createPortal(<div ref={root} className="sync-fox" data-state={state}>
+    {open && <section className="sync-fox-bubble" style={bubbleStyle} id="sync-fox-shortcuts" role="dialog" aria-label="Sync the fox shortcuts">
+      <header><div><h2>Hi{name ? ', ' + name : ''}!</h2><p>I’m Sync. Where shall we go?</p></div><button ref={closeButton} aria-label="Close fox shortcuts" onClick={() => { setOpen(false); launcher.current?.focus() }}><X size={18}/></button></header>
+      <nav aria-label="Fox shortcuts">
+        <button onClick={() => action(() => window.dispatchEvent(new Event(openCoachChatEvent)))}><Sparkles size={19}/><span>Ask AI chat<small>Workouts, meals & meal photos</small></span><ArrowUpRight size={16}/></button>
+        <button onClick={() => action(onSettings)}><Settings size={19}/><span>Settings</span><ArrowUpRight size={16}/></button>
+        <button onClick={() => action(onOnboarding)}><SlidersHorizontal size={19}/><span>Onboarding & preferences</span><ArrowUpRight size={16}/></button>
+        <button aria-expanded={pet} onClick={() => setPet(value => !value)}><Flame size={19}/><span>Streak pet<small>Coming soon</small></span></button>
+      </nav>
+      {pet && <p className="sync-fox-coming" role="status">Your streak pet is on its way. Keep building your routine!</p>}
+      <footer><button onClick={() => setEnabled(false)}><Power size={16}/>Turn off Sync the fox</button><p>Turn me on again in Settings → Sync the fox.</p></footer>
+    </section>}
+    <button ref={launcher} className="sync-fox-launcher" style={{ left: point.x, top: point.y }} aria-label="Sync the fox shortcuts" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? 'sync-fox-shortcuts' : undefined} title="Sync the fox · drag to move" onClick={event => { if (event.detail !== 0 && didDrag.current) { didDrag.current = false; return } setPet(false); setOpen(value => !value) }}
+      onKeyDown={event => { const delta: Record<string, Point> = { ArrowLeft: { x: -20, y: 0 }, ArrowRight: { x: 20, y: 0 }, ArrowUp: { x: 0, y: -20 }, ArrowDown: { x: 0, y: 20 } }; if (delta[event.key]) { event.preventDefault(); setPoint(clamp({ x: point.x + delta[event.key].x, y: point.y + delta[event.key].y })) } }}
+      onPointerDown={event => { if (event.button !== 0) return; drag.current = { id: event.pointerId, origin: point, start: { x: event.clientX, y: event.clientY }, moved: false }; didDrag.current = false; event.currentTarget.setPointerCapture(event.pointerId) }}
+      onPointerMove={event => { const current = drag.current; if (!current || current.id !== event.pointerId) return; const x = event.clientX - current.start.x, y = event.clientY - current.start.y; if (Math.abs(x) + Math.abs(y) > 8) current.moved = true; if (current.moved) { setOpen(false); setPoint(clamp({ x: current.origin.x + x, y: current.origin.y + y })) } }}
+      onPointerUp={event => { if (drag.current?.id === event.pointerId) { const moved = drag.current.moved; didDrag.current = moved; drag.current = null; event.currentTarget.releasePointerCapture(event.pointerId); if (event.pointerType === 'touch' && !moved) { event.preventDefault(); didDrag.current = true; setPet(false); setOpen(value => !value) } } }} onPointerCancel={() => { drag.current = null; didDrag.current = true }}>
+      <img src={'/mascot/sync/' + (reduced ? 'idle-still.png' : state + '.webp')} width={88} height={88} alt="" draggable={false}/>
+    </button>
+  </div>, document.body)
+}
+
+export function SyncFoxSetting() {
+  const [enabled, setEnabled] = useSyncFoxPreference()
+  return <section className="sync-fox-setting" id="settings-sync-fox" aria-labelledby="sync-fox-setting-title"><img src="/mascot/sync/idle-still.png" alt="" width={64} height={64}/><div><h3 id="sync-fox-setting-title">Sync the fox</h3><p>A floating shortcut to AI chat, settings and your preferences.</p><small>Drag to move. Saved on this device.</small></div><button type="button" role="switch" aria-checked={enabled} aria-label="Sync the fox" onClick={() => setEnabled(!enabled)}><span/>{enabled ? 'On' : 'Off'}</button></section>
+}

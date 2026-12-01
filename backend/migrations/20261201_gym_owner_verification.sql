@@ -142,13 +142,12 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'email',u.email,'is_root',a.is_root,'created_at',a.created_at) order by a.is_root desc,a.created_at),'[]') into items
   from public.gym_platform_admins a join auth.users u on u.id=a.user_id;
   return jsonb_build_object('admins',items);
- elsif action='grant_admin' or action='remove_admin' then
+ elsif action='remove_admin' then
   if not root_admin then raise exception 'Root administrator access required';end if;
   select id into target from auth.users where lower(email)=lower(btrim(doc->>'email')) and email_confirmed_at is not null;
   if target is null then raise exception 'A verified FitSync account with that email is required';end if;
   if exists(select 1 from public.gym_platform_admins where user_id=target and is_root) then raise exception 'The root administrator cannot be changed here';end if;
-  if action='grant_admin' then insert into public.gym_platform_admins(user_id) values(target) on conflict do nothing;
-  else delete from public.gym_platform_admins where user_id=target;end if;
+  delete from public.gym_platform_admins where user_id=target;
   insert into public.gym_verification_audit(actor_id,target_id,action) values(uid,target,action);
   return jsonb_build_object('ok',true);
  end if;

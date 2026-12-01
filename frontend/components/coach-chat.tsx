@@ -6,13 +6,23 @@ import { prepareMealPhoto } from '@/lib/meal-photo'
 import { isMealEstimate, type MealEstimate } from '../../shared/meal-scan'
 import { MealEstimateCard, mealSummary } from './meal-estimate'
 import '@/app/meal-scanner.css'
+import { openCoachChatEvent } from '@/lib/sync-fox'
 
 type Message = { role: 'user' | 'assistant'; content: string; display?: string; meal?: MealEstimate }
+export function CoachChatLauncher() {
+  return <button className="hb-chat-launch" onClick={() => window.dispatchEvent(new Event(openCoachChatEvent))}><Sparkles size={20} /><span><strong>Ask the FitSync fox</strong><small>Workout, nutrition & meal photos</small></span><ArrowRight size={19} /></button>
+}
+
 export function CoachChat() {
   const owner = usePlanAccount(), dialog = useRef<HTMLDialogElement>(null), end = useRef<HTMLDivElement>(null), controller = useRef<AbortController | null>(null)
   const [messages, setMessages] = useState<Message[]>([]), [input, setInput] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [retryAt, setRetryAt] = useState<string | null>(null)
   const picker = useRef<HTMLInputElement>(null), photoRun = useRef(0)
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null), [preparing, setPreparing] = useState(false)
+  useEffect(() => {
+    const open = () => { if (!dialog.current?.open) dialog.current?.showModal() }
+    window.addEventListener(openCoachChatEvent, open)
+    return () => window.removeEventListener(openCoachChatEvent, open)
+  }, [])
   useEffect(() => () => { controller.current?.abort(); photoRun.current++ }, [])
   useEffect(() => { controller.current?.abort(); photoRun.current++; setPhoto(null); setPreparing(false); setMessages([]); setInput(''); setError(''); setRetryAt(null); setBusy(false) }, [owner])
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.preview) }, [photo])
@@ -49,7 +59,6 @@ export function CoachChat() {
     finally { if (controller.current === pending) setBusy(false) }
   }
   return <>
-    <button className="hb-chat-launch" onClick={() => dialog.current?.showModal()}><Sparkles size={20} /><span><strong>Ask the FitSync fox</strong><small>Workout, nutrition & meal photos</small></span><ArrowRight size={19} /></button>
     <dialog ref={dialog} className="hb-chat hb-meal-enabled" onCancel={close} aria-labelledby="hb-chat-title">
       <header><div><span className="hb-kicker">A LITTLE GUIDANCE</span><h2 id="hb-chat-title">Ask the FitSync fox</h2></div><button onClick={close} aria-label="Close fitness chat"><X size={21} /></button></header>
       <p className="hb-chat-note">Workout & nutrition only. Meal photos give approximate estimates, not professional dietary advice.</p>
