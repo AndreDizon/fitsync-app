@@ -17,13 +17,14 @@ function decodeKey(key: string) {
 }
 
 async function activeWorker(registration: ServiceWorkerRegistration) {
-  if (registration.active) return registration
-  const worker = registration.installing ?? registration.waiting
+  // An installed PWA can still have the old worker even when the page is current.
+  await registration.update()
+  const worker = registration.installing ?? registration.waiting ?? registration.active
   if (!worker) throw new Error('The notification worker is unavailable. Reopen FitSync and try again.')
   await new Promise<void>((resolve, reject) => {
     const signal = AbortSignal.timeout(8000)
     const check = () => {
-      if (worker.state === 'activated' && registration.active) finish()
+      if (worker.state === 'activated' && registration.active === worker) finish()
       else if (worker.state === 'redundant' || signal.aborted) finish(new Error('Notifications could not start. Reopen FitSync and try again.'))
     }
     const finish = (error?: Error) => {
@@ -39,12 +40,36 @@ async function activeWorker(registration: ServiceWorkerRegistration) {
   return registration
 }
 
-async function androidSubscription() {
+async function verifyPersonalizedWorker(worker: ServiceWorker) {
+  const channel = new MessageChannel()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const signal = AbortSignal.timeout(2000)
+      const timeout = () => reject(new Error('FitSync is still updating its notification worker. Reopen FitSync and try again.'))
+      signal.addEventListener('abort', timeout, { once: true })
+      channel.port1.onmessage = event => {
+        signal.removeEventListener('abort', timeout)
+        if (event.data === 'fitsync-personalized-test-ready') resolve()
+        else timeout()
+      }
+      worker.postMessage('fitsync-personalized-test-check', [channel.port2])
+    })
+  } finally {
+    channel.port1.close()
+  }
+}
+
+async function androidSubscription(personalizedTest = false) {
   if (Notification.permission !== 'granted') throw new Error('Allow notifications for FitSync in Chrome first.')
   const config = await accountRequest(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(10000) }, 'Android notifications')
   if (typeof config.publicKey !== 'string') throw new Error('Android alerts are unavailable.')
+  if (personalizedTest && config.personalizedTest !== true) throw new Error('The personalized test alert is still deploying. Try again shortly.')
   const key = decodeKey(config.publicKey)
-  const registration = await activeWorker(await navigator.serviceWorker.register('/notifications-sw.js', { scope: '/notifications/' }))
+  const registration = await activeWorker(await navigator.serviceWorker.register('/notifications-sw.js', {
+    scope: '/notifications/',
+    updateViaCache: 'none',
+  }))
+  if (personalizedTest) await verifyPersonalizedWorker(registration.active!)
   let subscription = await registration.pushManager.getSubscription()
   const currentKey = subscription?.options.applicationServerKey
   if (subscription && (currentKey?.byteLength !== key.byteLength ||
@@ -75,7 +100,7 @@ export function AndroidPushTest({ preferences }: { preferences: NotificationPref
     setBusy(true)
     setFeedback('')
     try {
-      const subscription = await androidSubscription()
+      const subscription = await androidSubscription(true)
       const result = await accountRequest(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

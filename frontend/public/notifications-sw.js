@@ -1,4 +1,7 @@
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
+self.addEventListener('message',event=>{
+ if(event.data==='fitsync-personalized-test-check')event.ports[0]?.postMessage('fitsync-personalized-test-ready')
+})
 self.addEventListener('push',event=>{
  let payload
  try{payload=event.data?.json()}catch{}

@@ -17,7 +17,7 @@ const json = (body: unknown, status = 200) => Response.json(body, {
 
 export function GET() {
   const keys = vapidKeys()
-  return keys ? json({ publicKey: keys.publicKey }) : json({ error: 'Android test alerts are unavailable.' }, 503)
+  return keys ? json({ publicKey: keys.publicKey, personalizedTest: true }) : json({ error: 'Android test alerts are unavailable.' }, 503)
 }
 
 export async function POST(request: Request) {
