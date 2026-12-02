@@ -1,10 +1,20 @@
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('push',event=>{
- let type
- try{type=event.data?.json()?.type}catch{}
- if(type!=='fitsync-android-test')return
+ let payload
+ try{payload=event.data?.json()}catch{}
+ if(payload?.type==='fitsync-android-pilot'){
+  if(!Number.isFinite(payload.expiresAt)||Date.now()>=payload.expiresAt)return
+  event.waitUntil(self.registration.showNotification(payload.title,{
+   body:payload.body,
+   icon:'/mascot/optimized/fox-logo-192.webp',
+   tag:payload.tag,
+   data:{target:payload.target},
+  }))
+  return
+ }
+ if(payload?.type!=='fitsync-android-test')return
  event.waitUntil(self.registration.showNotification('FitSync test notification',{
-  body:'Closed-app notifications are working on this device.',
+  body:typeof payload.body==='string'&&payload.body.trim()?payload.body:'Closed-app notifications are working on this device.',
   icon:'/mascot/optimized/fox-logo-192.webp',
   tag:'fitsync:android-push-test',
   data:{androidTest:true},

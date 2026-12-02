@@ -1,7 +1,10 @@
+import { after } from 'next/server'
 import { authenticate } from '../../../lib/auth'
 import { readPlaylistBody } from '../../../lib/playlist-body'
 import { blankWeek, parsePlanWeek } from '../../../../shared/daily-plans'
 import { completedPetActivities, creditPetActivities } from '../../../lib/streak-pet-activity'
+import { androidPilotIsOpen } from '../../../../shared/android-push-pilot'
+import { pilotDatabase, pilotTimeZone, syncPilotPlan } from '../../../lib/android-push-pilot'
 export const dynamic = 'force-dynamic'
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
 export async function GET(request: Request) {
@@ -23,6 +26,16 @@ export async function PUT(request: Request) {
   const { data, error } = await query.select('document,revision').maybeSingle()
   if (error?.code === '23505' || !error && !data) return json({ error: 'This week changed on another device. Your local edits are kept; reload the account version to resolve.' }, 409)
   if (error) return json({ error: 'Unable to save this week. Check the daily plan database migration.' }, 503)
+  if (androidPilotIsOpen()) {
+    const db = pilotDatabase()
+    const userId = auth.user!.id
+    const zone = pilotTimeZone(auth.user!.user_metadata?.fitsync_onboarding?.timeZone)
+    if (db) after(async () => {
+      await syncPilotPlan(db, userId, row.document, zone).catch(() => {
+        console.error('FitSync closed-app reminders could not sync after a plan save.')
+      })
+    })
+  }
   // Plan saving remains independent of optional pet setup; lobby refresh retries
   // any missed credits using the same deduplicated event keys.
   const zone = auth.user!.user_metadata?.fitsync_onboarding?.timeZone || 'Asia/Manila'

@@ -60,6 +60,58 @@ installation requirements. Browsers may throttle or suspend background tabs.
 3. On a real Android phone, open the deployed FitSync app in Chrome, sign in, then go to **Settings → Notifications → Enable device alerts**. Allow Chrome's notification prompt.
 4. Tap **Send test notification**, wait for FitSync to confirm it was scheduled, then close FitSync and lock the phone. Keep the phone online. The backend sends the test about 25 seconds after scheduling. Case 60 passes if the phone displays **FitSync test notification** before you reopen the app. Tap it to verify FitSync opens.
 
-The test uses one server request with a short delay and no recurring scheduler. The
-backend uses the browser subscription for that send only. Scheduled workout,
-meal, water and other reminders still depend on an open FitSync session.
+The test uses one server request with a short delay. The backend uses the
+browser subscription for that send only.
+
+## December 2 Android closed-app pilot
+
+The pilot window is December 2, 2026, Philippine time. Enrollment is available
+from **Settings → Notifications → Enable closed-app alerts today** after
+allowing device alerts in Android Chrome. One browser is enrolled per account.
+Use **Update today’s alerts** to apply changes to the category switches and
+**Stop closed-app alerts** to remove the enrollment. Plan changes reach the
+queue when the plan successfully syncs to the account.
+
+Apply [20261202_android_push_pilot.sql](backend/migrations/20261202_android_push_pilot.sql)
+after the daily plan, social, and gym migrations. The backend uses its existing
+Supabase service key and VAPID keys. Enable Supabase Cron and `pg_net`, and add
+two secrets in Supabase Vault:
+
+- `fitsync_android_pilot_dispatch_url` contains the backend URL ending in
+  `/api/notifications/android-pilot/dispatch`.
+- `fitsync_android_pilot_cron_secret` matches the backend's `CRON_SECRET`.
+
+Once the frontend and backend are deployed, run this SQL in the Supabase SQL
+Editor. Supabase documents [Cron jobs](https://supabase.com/docs/guides/cron/quickstart)
+and [Vault-backed HTTP calls](https://supabase.com/docs/guides/functions/schedule-functions).
+
+```sql
+select cron.schedule('fitsync-android-push-pilot', '* * * * *', $cron$
+do $task$
+begin
+  if now() >= timestamptz '2026-12-03 00:00:00+08' then
+    delete from public.android_push_pilot_devices;
+    perform cron.unschedule('fitsync-android-push-pilot');
+  elsif now() >= timestamptz '2026-12-02 00:00:00+08' and exists (
+    select 1 from public.android_push_pilot_queue
+    where not claimed and due_at between now() - interval '5 minutes' and now()
+  ) then
+    perform net.http_post(
+      url := (select decrypted_secret from vault.decrypted_secrets where name = 'fitsync_android_pilot_dispatch_url'),
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'fitsync_android_pilot_cron_secret')
+      ),
+      timeout_milliseconds := 30000
+    );
+  end if;
+end
+$task$;
+$cron$)
+where now() < timestamptz '2026-12-03 00:00:00+08';
+```
+
+Each dispatch claims up to 25 due alerts and skips alerts more than five minutes
+old. A claimed alert gets one send attempt. At midnight the job removes pilot
+enrollments and their queued alerts, then unschedules itself. The dispatcher and
+Android worker also enforce the deadline.

@@ -1,8 +1,9 @@
 import { setTimeout } from 'node:timers/promises'
 import { after } from 'next/server'
-import webPush, { type PushSubscription } from 'web-push'
 import { authenticate } from '../../../../lib/auth'
 import { readPlaylistBody } from '../../../../lib/playlist-body'
+import { parseSubscription, sendAndroidPush, vapidKeys } from '../../../../lib/android-push'
+import { petCatalog, petIds, type PetId } from '../../../../../shared/streak-pets'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -13,23 +14,6 @@ const json = (body: unknown, status = 200) => Response.json(body, {
   status,
   headers: { 'Cache-Control': 'private, no-store' },
 })
-
-function vapidKeys() {
-  const publicKey = process.env.WEB_PUSH_PUBLIC_KEY
-  const privateKey = process.env.WEB_PUSH_PRIVATE_KEY
-  if (!publicKey || !privateKey || !/^[\w-]{87}$/.test(publicKey) || !/^[\w-]{43}$/.test(privateKey)) return null
-  return { subject: 'https://fitsync-app-features.vercel.app', publicKey, privateKey }
-}
-
-function parseSubscription(value: unknown): PushSubscription | null {
-  if (!value || typeof value !== 'object') return null
-  const { endpoint, keys } = value as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }
-  // Android Chrome uses Google's push service. Only send to its subscription paths.
-  if (typeof endpoint !== 'string' || !/^https:\/\/fcm\.googleapis\.com\/(?:fcm\/send|wp)\/[\w:.-]{1,2048}$/.test(endpoint)) return null
-  if (typeof keys?.p256dh !== 'string' || !/^B[\w-]{86}$/.test(keys.p256dh)) return null
-  if (typeof keys.auth !== 'string' || !/^[\w-]{22}$/.test(keys.auth)) return null
-  return { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } }
-}
 
 export function GET() {
   const keys = vapidKeys()
@@ -51,15 +35,24 @@ export async function POST(request: Request) {
   if (reservation.error) return json({ error: 'Android test alerts are temporarily unavailable.' }, 503)
   if (reservation.data !== true) return json({ error: 'Wait one minute before sending another test notification.' }, 429)
 
+  const metadata = auth.user!.user_metadata
+  const name = [metadata.username, metadata.display_name, metadata.full_name]
+    .find(value => typeof value === 'string' && value.trim())?.trim().replace(/\s+/g, ' ').slice(0, 40)
+  const greeting = name ? `Hey, ${name}! How’s your day going?` : 'Hey! How’s your day going?'
+  const lobby = await auth.client!.from('streak_pet_lobbies').select('active')
+    .eq('user_id', auth.user!.id).maybeSingle()
+  const active = lobby.data?.active as PetId | null | undefined
+  const message = lobby.error
+    ? 'Ready to get moving?'
+    : active && petIds.includes(active)
+      ? `${petCatalog[active].name} misses you. Ready to get moving together?`
+      : 'Your first streak egg is waiting. Ready to hatch a little workout buddy?'
+  const payload = { type: 'fitsync-android-test', body: `${greeting} ${message}` }
+
   after(async () => {
     await setTimeout(delaySeconds * 1000)
     try {
-      await webPush.sendNotification(subscription, JSON.stringify({ type: 'fitsync-android-test' }), {
-        vapidDetails: keys,
-        TTL: 120,
-        urgency: 'high',
-        timeout: 8000,
-      })
+      await sendAndroidPush(subscription, payload, keys, 120)
     } catch (error) {
       const status = error && typeof error === 'object' && 'statusCode' in error ? error.statusCode : undefined
       console.error('FitSync Android test push did not send.', typeof status === 'number' ? status : 'delivery error')

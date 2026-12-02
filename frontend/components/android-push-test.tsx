@@ -3,8 +3,11 @@
 import { useEffect, useState } from 'react'
 import { accountRequest } from '@/lib/account-request'
 import { usePlanAccount } from '@/lib/playlist-account'
+import { androidPilotEndsAt, androidPilotFeatures, androidPilotIsOpen, type AndroidPilotFeature } from '../../shared/android-push-pilot'
+import type { NotificationPreferences } from '../../shared/notifications'
 
 const endpoint = '/api/notifications/android-test'
+const pilotEndpoint = '/api/notifications/android-pilot'
 const supported = () => /Android/i.test(navigator.userAgent) &&
   'PushManager' in window && 'serviceWorker' in navigator && typeof Notification !== 'undefined'
 
@@ -36,7 +39,23 @@ async function activeWorker(registration: ServiceWorkerRegistration) {
   return registration
 }
 
-export function AndroidPushTest({ enabled }: { enabled: boolean }) {
+async function androidSubscription() {
+  if (Notification.permission !== 'granted') throw new Error('Allow notifications for FitSync in Chrome first.')
+  const config = await accountRequest(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(10000) }, 'Android notifications')
+  if (typeof config.publicKey !== 'string') throw new Error('Android alerts are unavailable.')
+  const key = decodeKey(config.publicKey)
+  const registration = await activeWorker(await navigator.serviceWorker.register('/notifications-sw.js', { scope: '/notifications/' }))
+  let subscription = await registration.pushManager.getSubscription()
+  const currentKey = subscription?.options.applicationServerKey
+  if (subscription && (currentKey?.byteLength !== key.byteLength ||
+    !new Uint8Array(currentKey).every((byte, index) => byte === key[index]))) {
+    await subscription.unsubscribe()
+    subscription = null
+  }
+  return subscription ?? registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
+}
+
+export function AndroidPushTest({ preferences }: { preferences: NotificationPreferences }) {
   const owner = usePlanAccount()
   const [available, setAvailable] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -50,28 +69,13 @@ export function AndroidPushTest({ enabled }: { enabled: boolean }) {
     return () => window.clearTimeout(timer)
   }, [nextTestAt])
 
-  if (!available || !owner || !enabled) return null
+  if (!available || !owner) return null
 
   async function sendTest() {
-    if (Notification.permission !== 'granted') {
-      setFeedback('Allow notifications for FitSync in Chrome before sending a test.')
-      return
-    }
     setBusy(true)
     setFeedback('')
     try {
-      const config = await accountRequest(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(10000) }, 'Android notifications')
-      if (typeof config.publicKey !== 'string') throw new Error('Android test alerts are unavailable.')
-      const key = decodeKey(config.publicKey)
-      const registration = await activeWorker(await navigator.serviceWorker.register('/notifications-sw.js', { scope: '/notifications/' }))
-      let subscription = await registration.pushManager.getSubscription()
-      const currentKey = subscription?.options.applicationServerKey
-      if (subscription && (currentKey?.byteLength !== key.byteLength ||
-        !new Uint8Array(currentKey).every((byte, index) => byte === key[index]))) {
-        await subscription.unsubscribe()
-        subscription = null
-      }
-      subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
+      const subscription = await androidSubscription()
       const result = await accountRequest(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -88,9 +92,74 @@ export function AndroidPushTest({ enabled }: { enabled: boolean }) {
   }
 
   return <>
-    <button className="st-primary" type="button" disabled={busy || Boolean(nextTestAt)} onClick={() => void sendTest()}>
+    {preferences.device && <button className="st-primary" type="button" disabled={busy || Boolean(nextTestAt)} onClick={() => void sendTest()}>
       {busy ? 'Scheduling test…' : 'Send test notification'}
-    </button>
+    </button>}
     {feedback && <p role="status">{feedback}</p>}
+    <AndroidPilotOptIn key={owner} preferences={preferences}/>
   </>
+}
+
+function AndroidPilotOptIn({ preferences }: { preferences: NotificationPreferences }) {
+  const [open, setOpen] = useState(false)
+  const [subscribedFeatures, setSubscribedFeatures] = useState<AndroidPilotFeature[] | null>(null)
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [feedback, setFeedback] = useState('')
+  const selected = androidPilotFeatures.filter(feature => preferences[feature])
+
+  useEffect(() => {
+    if (!androidPilotIsOpen()) return
+    setOpen(true)
+    const timer = window.setTimeout(() => setOpen(false), androidPilotEndsAt - Date.now())
+    const abort = new AbortController()
+    const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(10000)])
+    void accountRequest(pilotEndpoint, { signal, cache: 'no-store' }, 'Today’s alerts').then(result => {
+      if (abort.signal.aborted) return
+      setOpen(result.active === true)
+      setSubscribedFeatures(result.features ?? null)
+      setReady(true)
+    }).catch(error => {
+      if (!abort.signal.aborted) {
+        setFeedback(error.message)
+        setReady(true)
+      }
+    })
+    return () => { window.clearTimeout(timer); abort.abort() }
+  }, [])
+
+  if (!open || (!preferences.device && !subscribedFeatures)) return null
+
+  async function changeEnrollment(stop: boolean) {
+    setBusy(true)
+    setFeedback('')
+    try {
+      const result = stop
+        ? await accountRequest(pilotEndpoint, { method: 'DELETE', signal: AbortSignal.timeout(10000) }, 'Today’s alerts')
+        : await accountRequest(pilotEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: (await androidSubscription()).toJSON(), features: selected }),
+          signal: AbortSignal.timeout(15000),
+        }, 'Today’s alerts')
+      setSubscribedFeatures(result.features ?? null)
+      setOpen(result.active === true)
+      setFeedback(stop ? 'Closed-app alerts stopped.' : 'Closed-app alerts saved for today.')
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : 'Could not update closed-app alerts.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const changed = subscribedFeatures?.join() !== selected.join()
+  return <div>
+    <p>Closed-app alerts are available for December 2 only, Philippine time. They cover saved workout, meal and water reminders, plus new gym updates, likes and comments.</p>
+    {preferences.device && <button className="st-primary" type="button" disabled={!ready || busy || (!subscribedFeatures && selected.length === 0)} onClick={() => void changeEnrollment(false)}>
+      {subscribedFeatures ? 'Update today’s alerts' : 'Enable closed-app alerts today'}
+    </button>}
+    {subscribedFeatures && <button className="st-primary" type="button" disabled={busy} onClick={() => void changeEnrollment(true)}>Stop closed-app alerts</button>}
+    {subscribedFeatures && changed && preferences.device && <p>Update today’s alerts to apply your changes.</p>}
+    <p role="status">{feedback || (subscribedFeatures ? 'Closed-app alerts are enrolled.' : '')}</p>
+  </div>
 }
