@@ -9,6 +9,14 @@ import '@/app/sync-fox.css'
 type Point = { x: number; y: number }
 const foxSize = () => Math.round(Math.max(80, Math.min(160, window.innerWidth * .1)))
 const randomIdle = () => Math.random() < .5 ? 'idle' : 'idle-wave'
+const idleDelay = 10_000
+const idleMessageDuration = 6_000
+const idleMessages = [
+  'Hey, feeling stuck? Tap me for a little help.',
+  'Need a quick win? Pick one thing from your plan.',
+  'Water break? A few sips go a long way.',
+  'What’s your next move? I can help you find one.',
+]
 const clamp = (point: Point) => {
   const verticalClearance = Math.min(92, Math.max(8, (window.innerHeight - foxSize()) / 2))
   return { x: Math.max(8, Math.min(window.innerWidth - foxSize() - 8, point.x)),
@@ -22,6 +30,7 @@ export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppresse
   const [point, setPoint] = useState<Point | null>(null)
   const [open, setOpen] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [idleMessage, setIdleMessage] = useState('')
   const [state, setState] = useState('idle'), [reduced, setReduced] = useState(false), [modal, setModal] = useState(false)
   const root = useRef<HTMLDivElement>(null), launcher = useRef<HTMLButtonElement>(null), closeButton = useRef<HTMLButtonElement>(null)
   const drag = useRef<{ id: number; origin: Point; start: Point; moved: boolean } | null>(null)
@@ -30,6 +39,7 @@ export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppresse
   const dockRight = useRef(true), snapAnimation = useRef<Animation | null>(null)
   const bubble = useRef<HTMLElement>(null)
   const [bubbleHeight, setBubbleHeight] = useState(440)
+  const canShowIdleMessage = enabled && !suppressed && !modal && !open && !dragging
 
   useLayoutEffect(() => {
     if (!open || !bubble.current) return
@@ -104,6 +114,60 @@ export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppresse
   }, [suppressed, modal, enabled])
 
   useEffect(() => {
+    setIdleMessage('')
+    if (!canShowIdleMessage) return
+    let lastActivity = 0
+    let idleTimer: number | undefined
+    let hideTimer: number | undefined
+    const checkIdle = () => {
+      idleTimer = undefined
+      const remaining = idleDelay - (performance.now() - lastActivity)
+      if (remaining > 0) {
+        idleTimer = window.setTimeout(checkIdle, remaining)
+        return
+      }
+      if (drag.current || celebrating.current) return
+      setIdleMessage(idleMessages[Math.floor(Math.random() * idleMessages.length)])
+      hideTimer = window.setTimeout(() => {
+        hideTimer = undefined
+        setIdleMessage('')
+      }, idleMessageDuration)
+    }
+    const activity = () => {
+      if (document.visibilityState !== 'visible' || !document.hasFocus()) return
+      lastActivity = performance.now()
+      if (hideTimer !== undefined) {
+        window.clearTimeout(hideTimer)
+        hideTimer = undefined
+        setIdleMessage('')
+      }
+      idleTimer ??= window.setTimeout(checkIdle, idleDelay)
+    }
+    const stop = () => {
+      window.clearTimeout(idleTimer)
+      window.clearTimeout(hideTimer)
+      idleTimer = hideTimer = undefined
+    }
+    const pause = () => { stop(); setIdleMessage('') }
+    const visibilityChanged = () => document.visibilityState === 'visible' ? activity() : pause()
+    const events = ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'input', 'scroll']
+    for (const event of events) window.addEventListener(event, activity, { capture: true, passive: true })
+    window.addEventListener('focus', activity)
+    window.addEventListener('blur', pause)
+    window.addEventListener(syncFoxCelebrateEvent, activity)
+    document.addEventListener('visibilitychange', visibilityChanged)
+    activity()
+    return () => {
+      stop()
+      for (const event of events) window.removeEventListener(event, activity, true)
+      window.removeEventListener('focus', activity)
+      window.removeEventListener('blur', pause)
+      window.removeEventListener(syncFoxCelebrateEvent, activity)
+      document.removeEventListener('visibilitychange', visibilityChanged)
+    }
+  }, [canShowIdleMessage])
+
+  useEffect(() => {
     if (!open) return
     closeButton.current?.focus()
     const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false) }
@@ -127,6 +191,14 @@ export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppresse
     top: Math.max(margin, Math.min(preferredTop, window.innerHeight - Math.min(bubbleHeight, maxBubbleHeight) - margin)) }
   function action(callback: () => void) { setOpen(false);  callback() }
   return createPortal(<div ref={root} className="sync-fox" data-state={visualState}>
+    <div className="sync-fox-idle-message" role="status" data-fox-side={rightSide ? 'right' : 'left'}
+      style={{
+        ...(rightSide ? { right: window.innerWidth - point.x + gap } : { left: point.x + size + gap }),
+        top: `clamp(48px, ${point.y + size * .4}px, calc(100% - 48px))`,
+        maxWidth: Math.min(210, Math.max(0, availableWidth)),
+      }}>
+      {canShowIdleMessage && availableWidth >= 110 && idleMessage}
+    </div>
     {open && <section ref={bubble} className="sync-fox-bubble" style={bubbleStyle} id="sync-fox-shortcuts" role="dialog" aria-label="Sync the fox shortcuts">
       <header><div><h2>Hi{name ? ', ' + name : ''}!</h2><p>I’m Sync. Where shall we go?</p></div><button ref={closeButton} aria-label="Close fox shortcuts" onClick={() => { setOpen(false); launcher.current?.focus() }}><X size={18}/></button></header>
       <nav aria-label="Fox shortcuts">
