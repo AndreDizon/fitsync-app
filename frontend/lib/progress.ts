@@ -5,12 +5,13 @@ import { dateInZone, habitStats, validDate, type Award, type ProgressEntry } fro
 export type ProgressSnapshot={userId:string;entries:ProgressEntry[];visits:string[];weeks:PlanWeek[];awards:Award[];today:string;awardWarning?:string;limited?:boolean;offline?:boolean}
 const prefix='fitsync-private-progress:'
 let epoch=0
+const progressLoads=new Map<string,Promise<ProgressSnapshot>>()
 const visitKey=(owner:string)=>prefix+'visits:'+owner
 export function pendingVisits(owner:string):string[]{try{const value=JSON.parse(localStorage.getItem(visitKey(owner))||'[]');return Array.isArray(value)?value.filter(date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)):[]}catch{return[]}}
 export function recordAppVisit(owner:string,date:string){try{localStorage.setItem(visitKey(owner),JSON.stringify([...new Set([...pendingVisits(owner),date])]))}catch{}}
 export async function syncProgressVisits(owner:string){if(!navigator.onLine)return;const started=epoch;for(const date of pendingVisits(owner)){const result=await progressRequest('','POST',{action:'visit',date});if(started!==epoch)return;if(result.userId!==owner)throw new Error('Account changed. Reload before syncing.');localStorage.setItem(visitKey(owner),JSON.stringify(pendingVisits(owner).filter(value=>value!==date)))}}
 
-export function clearProgressCopies(){epoch++;try{for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key)}catch{}}
+export function clearProgressCopies(){epoch++;progressLoads.clear();try{for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key)}catch{}}
 export function cachedProgress(owner:string):ProgressSnapshot|null{try{const raw=JSON.parse(localStorage.getItem(prefix+owner)||'null');return raw?.userId===owner&&Array.isArray(raw.entries)&&raw.entries.every((entry:ProgressEntry)=>entry&&typeof entry.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(entry.date)&&entry.payload&&typeof entry.payload==='object')&&Array.isArray(raw.weeks)&&raw.weeks.every((week:unknown)=>parsePlanWeek(week))&&Array.isArray(raw.visits)&&raw.visits.every(validDate)&&Array.isArray(raw.awards)?{...raw,entries:raw.entries.map(({photoUrl,...entry}:ProgressEntry)=>entry),offline:true}:null}catch{return null}}
 export function devicePlanWeeks(owner:string):PlanWeek[]{const result:PlanWeek[]=[];try{for(const key of Object.keys(localStorage)){if(key.startsWith('fitsync-private-daily-plan:'+owner+':')){try{const raw=JSON.parse(localStorage.getItem(key)||'null'),week=parsePlanWeek(raw?.document);if(week&&key==='fitsync-private-daily-plan:'+owner+':'+week.week)result.push(week)}catch{/* One damaged copy must not hide the other saved weeks. */}}}}catch{}return result}
 export async function progressRequest(path='',method='GET',body?:unknown){return accountRequest('/api/progress'+path,{method,cache:'no-store',headers:body&&!(body instanceof FormData)?{'Content-Type':'application/json'}:undefined,body:body instanceof FormData?body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)},'Progress refresh')}
@@ -32,7 +33,16 @@ export async function loadAppStreak(owner:string,timeZone:string):Promise<number
  }
 }
 const requiresAccountReload=(error:unknown)=>[401,403,409].includes((error as {status?:number})?.status||0)
-export async function loadProgress(owner:string):Promise<ProgressSnapshot>{
+export function loadProgress(owner:string):Promise<ProgressSnapshot>{
+ const existing=progressLoads.get(owner)
+ if(existing)return existing
+ const work=fetchProgress(owner).finally(()=>{
+  if(progressLoads.get(owner)===work)progressLoads.delete(owner)
+ })
+ progressLoads.set(owner,work)
+ return work
+}
+async function fetchProgress(owner:string):Promise<ProgressSnapshot>{
  const started=epoch
  try{
   if(!navigator.onLine)throw new Error('Offline')

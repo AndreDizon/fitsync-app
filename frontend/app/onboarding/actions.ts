@@ -4,8 +4,8 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { authClient } from '@/lib/auth/server'
 import { currentTester } from '@/lib/auth/tester'
-import { saveTesterOnboarding } from '@/lib/auth/onboarding'
-import { parseOnboarding, validateOnboarding, type Goal, type OnboardingProfile } from '../../../shared/onboarding'
+import { saveTesterOnboarding, testerOnboarding } from '@/lib/auth/onboarding'
+import { parseOnboarding, readCompletedOnboarding, validateOnboarding, type Goal, type OnboardingProfile } from '../../../shared/onboarding'
 
 export type OnboardingState = { error?: string }
 export async function saveOnboarding(_: OnboardingState, form: FormData): Promise<OnboardingState> {
@@ -21,8 +21,12 @@ export async function saveOnboarding(_: OnboardingState, form: FormData): Promis
   if (!draft) return { error: 'Check your preferences and try again.' }
   const errors = validateOnboarding(draft, undefined, false, true, true)
   if (errors.length) return { error: errors.join(' ') }
-  const profile: OnboardingProfile = { ...draft, goal: draft.goal as Goal, version: 2, completedAt: new Date().toISOString() }
   try {
+    const previous = tester ? await testerOnboarding() : readCompletedOnboarding(user!.user_metadata.fitsync_onboarding)
+    const profile: OnboardingProfile = {
+      ...draft, goal: draft.goal as Goal, version: 2, completedAt: new Date().toISOString(),
+      ...(!previous || previous.foxTour ? { foxTour: true } : {}),
+    }
     if (tester) await saveTesterOnboarding(profile)
     else {
       const { error } = await client!.auth.updateUser({ data: { fitsync_onboarding: profile } })

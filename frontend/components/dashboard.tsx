@@ -99,7 +99,9 @@ function Logo() {
  return <div className="brand-mark"><img src={heroAssetUrl('fox-logo-192.webp')} alt="FitSync fox mascot" /></div>
 }
 
-function App({ userName: initialUserName, userEmail, localTester }: { userName: string; userEmail: string; localTester?: boolean }) {
+function App({ userName: initialUserName, userEmail, localTester, foxTourKey }: {
+  userName: string; userEmail: string; localTester?: boolean; foxTourKey?: string
+}) {
   const [userName,setUserName]=useState(initialUserName)
   useEffect(()=>setUserName(initialUserName),[initialUserName])
   const [accountOpen,setAccountOpen]=useState(false)
@@ -213,7 +215,7 @@ function App({ userName: initialUserName, userEmail, localTester }: { userName: 
       <nav className={`mobile-nav${navHidden ? ' nav-hidden' : ''}`} aria-label="Bottom navigation" aria-hidden={navHidden} inert={navOpen || navHidden}>{[navItems.slice(0, 2), navItems.slice(2)].map((items, index) => <div className="nav-page-group" key={index}>{items.map(({ id, label, icon: Icon }) => <button key={id} className={active === id ? 'active' : ''} aria-current={active === id ? 'page' : undefined} aria-label={label} onClick={() => setActive(id)}><Icon size={20} /><span>{label}</span></button>)}</div>)}<button className="nav-playlist" aria-label="Open playlist" title="Open playlist" onClick={() => { setPlanTab('playlist'); setActive('plans'); setNavHidden(false); window.scrollTo(0, 0) }}><Play size={23} fill="currentColor" /></button></nav>
 
       <CoachChat />
-      <SyncFox onStreakPet={() => { void (async () => { if (!(await navigation?.current() ?? true)) return; if (active !== 'streak-pet') petReturn.current = active; setHomeTarget(null); setNotificationDestination(null); setActiveState('streak-pet'); window.scrollTo(0, 0) })() }} name={firstName} suppressed={navOpen || accountOpen} onSettings={() => { void (async () => { if (!(await navigation?.current() ?? true)) return; setHomeTarget(null); setNotificationDestination(null); setActiveState('settings'); window.scrollTo(0, 0) })() }} onOnboarding={() => { void (async () => { if (await navigation?.current() ?? true) window.location.assign('/onboarding') })() }} />
+      <SyncFox tourKey={foxTourKey} activePage={active} onStreakPet={() => { void (async () => { if (!(await navigation?.current() ?? true)) return; if (active !== 'streak-pet') petReturn.current = active; setHomeTarget(null); setNotificationDestination(null); setActiveState('streak-pet'); window.scrollTo(0, 0) })() }} name={firstName} suppressed={navOpen || accountOpen} onSettings={() => { void (async () => { if (!(await navigation?.current() ?? true)) return; setHomeTarget(null); setNotificationDestination(null); setActiveState('settings'); window.scrollTo(0, 0) })() }} onOnboarding={() => { void (async () => { if (await navigation?.current() ?? true) window.location.assign('/onboarding') })() }} />
     </main>
   )
 }
@@ -325,5 +327,6 @@ function SocialView({ initialSection, initialPostId, initialGymId, initialGymTab
 function MoonIcon() { return <span className="tiny-icon">☾</span> } function DownloadIcon() { return <span className="tiny-icon">↓</span> }
 
 export default function Dashboard({ profile, accountId = null, dataEpoch = 0, ...props }: { userName: string; userEmail: string; accountId?: string | null; dataEpoch?: number; profile: OnboardingProfile; localTester?: boolean }) {
-  return <PlaylistAccountProvider id={accountId} dataEpoch={dataEpoch} timeZone={profile.timeZone}><PlaylistNavigationProvider><PlanningProfileProvider profile={profile}><NotificationProvider><App {...props} /></NotificationProvider></PlanningProfileProvider></PlaylistNavigationProvider></PlaylistAccountProvider>
+  const foxTourKey = profile.foxTour ? (accountId ? accountId + ':' + dataEpoch : 'local-tester') : undefined
+  return <PlaylistAccountProvider id={accountId} dataEpoch={dataEpoch} timeZone={profile.timeZone}><PlaylistNavigationProvider><PlanningProfileProvider profile={profile}><NotificationProvider><App {...props} foxTourKey={foxTourKey} /></NotificationProvider></PlanningProfileProvider></PlaylistNavigationProvider></PlaylistAccountProvider>
 }

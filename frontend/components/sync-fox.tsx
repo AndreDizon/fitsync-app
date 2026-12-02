@@ -17,14 +17,22 @@ const idleMessages = [
   'Water break? A few sips go a long way.',
   'What’s your next move? I can help you find one.',
 ]
+const tourTopics = {
+  home: { title: 'Home', message: 'Hi, I’m Sync! Home shows today’s tasks, your water log, and how your streak is going.' },
+  plans: { title: 'Plans', message: 'Here’s your schedule. Pick a day, see your workouts and meals, and mark things done as you go.' },
+  social: { title: 'Social', message: 'Share a small win in the forum, meet a workout buddy, or join your gym’s community.' },
+  progress: { title: 'Progress', message: 'See which habits are sticking, save a check-in, and claim the milestones you’ve earned.' },
+}
+type TourPage = keyof typeof tourTopics
 const clamp = (point: Point) => {
   const verticalClearance = Math.min(92, Math.max(8, (window.innerHeight - foxSize()) / 2))
   return { x: Math.max(8, Math.min(window.innerWidth - foxSize() - 8, point.x)),
     y: Math.max(verticalClearance, Math.min(window.innerHeight - foxSize() - verticalClearance, point.y)) }
 }
 
-export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppressed = false }: {
+export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppressed = false, tourKey, activePage }: {
   name: string; onSettings: () => void; onOnboarding: () => void; onStreakPet?: () => void; suppressed?: boolean;
+  tourKey?: string; activePage?: string
 }) {
   const [enabled, setEnabled] = useSyncFoxPreference()
   const [point, setPoint] = useState<Point | null>(null)
@@ -39,7 +47,10 @@ export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppresse
   const dockRight = useRef(true), snapAnimation = useRef<Animation | null>(null)
   const bubble = useRef<HTMLElement>(null)
   const [bubbleHeight, setBubbleHeight] = useState(440)
-  const canShowIdleMessage = enabled && !suppressed && !modal && !open && !dragging
+  const canSpeak = enabled && !suppressed && !modal && !open && !dragging
+  const tourPage = activePage && Object.hasOwn(tourTopics, activePage) ? activePage as TourPage : undefined
+  const { tip, skipTour } = useFoxTour(tourKey, tourPage, canSpeak)
+  const canShowIdleMessage = canSpeak && !tip
 
   useLayoutEffect(() => {
     if (!open || !bubble.current) return
@@ -178,10 +189,12 @@ export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppresse
 
   if (!enabled || !point || suppressed || modal) return null
   const size = foxSize()
-  const visualState = dragging ? 'dragging' : state
   const rightSide = point.x + size / 2 > window.innerWidth / 2
   const gap = 12, margin = 12
   const availableWidth = rightSide ? point.x - gap - margin : window.innerWidth - point.x - size - gap - margin
+  const tourTip = availableWidth >= 110 ? tip : null
+  const visualState = dragging ? 'dragging' : tourTip ? 'talking' : state
+  const speechPosition = rightSide ? { right: window.innerWidth - point.x + gap } : { left: point.x + size + gap }
   const bubbleWidth = Math.min(310, availableWidth)
   const maxBubbleHeight = window.innerHeight - margin * 2
   const belowHasMoreSpace = point.y + size / 2 <= window.innerHeight / 2
@@ -191,13 +204,14 @@ export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppresse
     top: Math.max(margin, Math.min(preferredTop, window.innerHeight - Math.min(bubbleHeight, maxBubbleHeight) - margin)) }
   function action(callback: () => void) { setOpen(false);  callback() }
   return createPortal(<div ref={root} className="sync-fox" data-state={visualState}>
-    <div className="sync-fox-idle-message" role="status" data-fox-side={rightSide ? 'right' : 'left'}
+    <div className={'sync-fox-idle-message' + (tourTip ? ' sync-fox-tour' : '')} data-fox-side={rightSide ? 'right' : 'left'}
       style={{
-        ...(rightSide ? { right: window.innerWidth - point.x + gap } : { left: point.x + size + gap }),
-        top: `clamp(48px, ${point.y + size * .4}px, calc(100% - 48px))`,
-        maxWidth: Math.min(210, Math.max(0, availableWidth)),
+        ...speechPosition,
+        top: tourTip ? `clamp(80px, ${point.y + size * .4}px, calc(100% - 80px))` : `clamp(48px, ${point.y + size * .4}px, calc(100% - 48px))`,
+        maxWidth: Math.min(tourTip ? 256 : 210, Math.max(0, availableWidth)),
       }}>
-      {canShowIdleMessage && availableWidth >= 110 && idleMessage}
+      <div role="status">{tourTip ? <><strong>{tourTip.title}</strong><p>{tourTip.message}</p></> : canShowIdleMessage && availableWidth >= 110 ? idleMessage : ''}</div>
+      {tourTip && <button type="button" onClick={skipTour}>Skip tour</button>}
     </div>
     {open && <section ref={bubble} className="sync-fox-bubble" style={bubbleStyle} id="sync-fox-shortcuts" role="dialog" aria-label="Sync the fox shortcuts">
       <header><div><h2>Hi{name ? ', ' + name : ''}!</h2><p>I’m Sync. Where shall we go?</p></div><button ref={closeButton} aria-label="Close fox shortcuts" onClick={() => { setOpen(false); launcher.current?.focus() }}><X size={18}/></button></header>
@@ -214,9 +228,52 @@ export function SyncFox({ name, onSettings, onOnboarding, onStreakPet, suppresse
       onPointerDown={event => { if (event.button !== 0) return; const bounds = event.currentTarget.getBoundingClientRect(); snapAnimation.current?.cancel(); const origin = { x: bounds.left, y: bounds.top }; setPoint(origin); drag.current = { id: event.pointerId, origin, start: { x: event.clientX, y: event.clientY }, moved: false }; didDrag.current = false; event.currentTarget.setPointerCapture(event.pointerId) }}
       onPointerMove={event => { const current = drag.current; if (!current || current.id !== event.pointerId) return; const x = event.clientX - current.start.x, y = event.clientY - current.start.y; if (Math.abs(x) + Math.abs(y) > 8) current.moved = true; if (current.moved) { setDragging(true); setOpen(false); setPoint(clamp({ x: current.origin.x + x, y: current.origin.y + y })) } }}
       onPointerUp={event => { if (drag.current?.id === event.pointerId) { const current = drag.current; const moved = current.moved; didDrag.current = moved; drag.current = null; setDragging(false); if (moved) dock({ x: current.origin.x + event.clientX - current.start.x, y: current.origin.y + event.clientY - current.start.y }); event.currentTarget.releasePointerCapture(event.pointerId); if (event.pointerType === 'touch' && !moved) { event.preventDefault(); didDrag.current = true;  setOpen(value => !value) } } }} onPointerCancel={() => { drag.current = null; setDragging(false); didDrag.current = true; dock(point) }}>
-      <img src={'/mascot/sync/' + (reduced ? 'idle-still.png' : visualState + '.webp')} width={size} height={size} alt="" draggable={false}/>
+      <img src={'/mascot/sync/' + (reduced ? 'idle-still.png' : tourTip ? 'talking.gif' : visualState + '.webp')} width={size} height={size} alt="" draggable={false}/>
     </button>
   </div>, document.body)
+}
+
+function useFoxTour(key: string | undefined, page: TourPage | undefined, canSpeak: boolean) {
+  const scope = key ? 'fitsync-fox-tour:' + key + ':' : ''
+  const [current, setCurrent] = useState('')
+  const memory = useRef(new Set<string>()).current
+  const seen = (id: string) => {
+    if (memory.has(id)) return true
+    try { return localStorage.getItem(id) === '1' } catch { return false }
+  }
+  const mark = (id: string) => {
+    memory.add(id)
+    try { localStorage.setItem(id, '1') } catch { /* Remember it for this visit. */ }
+  }
+
+  useEffect(() => {
+    setCurrent('')
+    if (!scope || !page || !canSpeak || seen(scope + 'skipped') || seen(scope + page)) return
+    let showTimer: number | undefined
+    let hideTimer: number | undefined
+    const showWhenVisible = () => {
+      window.clearTimeout(showTimer)
+      if (document.visibilityState !== 'visible') return
+      showTimer = window.setTimeout(() => {
+        if (seen(scope + 'skipped') || seen(scope + page)) return
+        mark(scope + page)
+        setCurrent(scope + page)
+        hideTimer = window.setTimeout(() => setCurrent(''), 14_000)
+      }, 400)
+    }
+    showWhenVisible()
+    document.addEventListener('visibilitychange', showWhenVisible)
+    return () => {
+      window.clearTimeout(showTimer)
+      window.clearTimeout(hideTimer)
+      document.removeEventListener('visibilitychange', showWhenVisible)
+    }
+  }, [scope, page, canSpeak])
+
+  return {
+    tip: canSpeak && page && current === scope + page ? tourTopics[page] : null,
+    skipTour: () => { mark(scope + 'skipped'); setCurrent('') },
+  }
 }
 
 export function SyncFoxSetting() {

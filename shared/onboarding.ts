@@ -28,7 +28,7 @@ export type OnboardingDraft = {
   equipment: string[]; adjustments: string[]; diet: string; allergies: string[];
   allergiesReviewed: boolean; otherAllergy: string; dislikes: string; mealsPerDay: string; cookingMinutes: string; budget: string;
 }
-export type OnboardingProfile = OnboardingDraft & { goal: Goal; version: 1 | 2; completedAt: string }
+export type OnboardingProfile = OnboardingDraft & { goal: Goal; version: 1 | 2; completedAt: string; foxTour?: true }
 export const emptyOnboarding: OnboardingDraft = {
   goal: '', timeZone: 'Asia/Manila', ageRange: '', age: '', gender: '', heightCm: '', weightKg: '', targetWeightKg: '', focusAreas: ['Overall'], activity: '', experience: '',
   youthActivity: '', days: [], workoutStartTime: defaultWorkoutStartTime, sessionMinutes: '', equipment: [], adjustments: [], diet: '', allergies: [],
@@ -134,5 +134,5 @@ export function readCompletedOnboarding(input: unknown): OnboardingProfile | nul
   // Previously completed profiles may omit measurements. Preserve those reads;
   // all new submissions and profile edits use the stricter default validation.
   if (!draft || validateOnboarding(draft, undefined, legacy, false).length || (metadata?.version !== 1 && metadata?.version !== 2) || typeof metadata.completedAt !== 'string' || !Number.isFinite(Date.parse(metadata.completedAt))) return null
-  return { ...draft, goal: draft.goal as Goal, version: legacy ? 1 : 2, completedAt: metadata.completedAt }
+  return { ...draft, goal: draft.goal as Goal, version: legacy ? 1 : 2, completedAt: metadata.completedAt, ...(metadata.foxTour === true ? { foxTour: true } : {}) }
 }
