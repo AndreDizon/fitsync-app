@@ -179,7 +179,7 @@ function AndroidPilotOptIn({ preferences }: { preferences: NotificationPreferenc
 
   const changed = subscribedFeatures?.join() !== selected.join()
   return <div>
-    <p>Closed-app alerts are available for December 2 only, Philippine time. They cover saved workout, meal and water reminders, plus new gym updates, likes and comments.</p>
+    <p>Closed-app alerts are available for December 4 only, Philippine time. They cover saved workout, meal and water reminders, plus new gym updates, likes and comments.</p>
     {preferences.device && <button className="st-primary" type="button" disabled={!ready || busy || (!subscribedFeatures && selected.length === 0)} onClick={() => void changeEnrollment(false)}>
       {subscribedFeatures ? 'Update today’s alerts' : 'Enable closed-app alerts today'}
     </button>}

@@ -25,7 +25,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!androidPilotIsOpen()) return json({ error: 'The December 2 closed-app pilot is over.' }, 410)
+  if (!androidPilotIsOpen()) return json({ error: 'The December 4 closed-app pilot is over.' }, 410)
   const auth = await authenticate(request)
   if (auth.response) return auth.response
   const db = pilotDatabase()

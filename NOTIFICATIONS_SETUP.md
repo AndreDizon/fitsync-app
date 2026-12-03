@@ -63,17 +63,17 @@ installation requirements. Browsers may throttle or suspend background tabs.
 The test uses one server request with a short delay. The backend uses the
 browser subscription for that send only.
 
-## December 2 Android closed-app pilot
+## December 4 Android closed-app pilot
 
-The pilot window is December 2, 2026, Philippine time. Enrollment is available
+The pilot runs from midnight on December 4, 2026, up to midnight on December 5, Philippine time. Enrollment is available
 from **Settings → Notifications → Enable closed-app alerts today** after
 allowing device alerts in Android Chrome. One browser is enrolled per account.
 Use **Update today’s alerts** to apply changes to the category switches and
 **Stop closed-app alerts** to remove the enrollment. Plan changes reach the
-queue when the plan successfully syncs to the account.
+queue when the plan successfully syncs to the account. Enroll again on December 4 if you participated in the previous pilot.
 
 Apply [20261202_android_push_pilot.sql](backend/migrations/20261202_android_push_pilot.sql)
-after the daily plan, social, and gym migrations. The backend uses its existing
+after the daily plan, social, and gym migrations. Rerun it if the earlier pilot was set up so Supabase uses the new dates. The backend uses its existing
 Supabase service key and VAPID keys. Enable Supabase Cron and `pg_net`, and add
 two secrets in Supabase Vault:
 
@@ -82,17 +82,17 @@ two secrets in Supabase Vault:
 - `fitsync_android_pilot_cron_secret` matches the backend's `CRON_SECRET`.
 
 Once the frontend and backend are deployed, run this SQL in the Supabase SQL
-Editor. Supabase documents [Cron jobs](https://supabase.com/docs/guides/cron/quickstart)
+Editor to schedule the December 4 job even if the previous job already unscheduled itself. Supabase documents [Cron jobs](https://supabase.com/docs/guides/cron/quickstart)
 and [Vault-backed HTTP calls](https://supabase.com/docs/guides/functions/schedule-functions).
 
 ```sql
 select cron.schedule('fitsync-android-push-pilot', '* * * * *', $cron$
 do $task$
 begin
-  if now() >= timestamptz '2026-12-03 00:00:00+08' then
+  if now() >= timestamptz '2026-12-05 00:00:00+08' then
     delete from public.android_push_pilot_devices;
     perform cron.unschedule('fitsync-android-push-pilot');
-  elsif now() >= timestamptz '2026-12-02 00:00:00+08' and exists (
+  elsif now() >= timestamptz '2026-12-04 00:00:00+08' and exists (
     select 1 from public.android_push_pilot_queue
     where not claimed and due_at between now() - interval '5 minutes' and now()
   ) then
@@ -108,7 +108,7 @@ begin
 end
 $task$;
 $cron$)
-where now() < timestamptz '2026-12-03 00:00:00+08';
+where now() < timestamptz '2026-12-05 00:00:00+08';
 ```
 
 Each dispatch claims up to 25 due alerts and skips alerts more than five minutes

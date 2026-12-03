@@ -32,8 +32,8 @@ returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   target jsonb;
 begin
-  if now() < timestamptz '2026-12-02 00:00:00+08'
-     or now() >= timestamptz '2026-12-03 00:00:00+08' then return new; end if;
+  if now() < timestamptz '2026-12-04 00:00:00+08'
+     or now() >= timestamptz '2026-12-05 00:00:00+08' then return new; end if;
   if tg_table_name = 'gym_notifications' then
     if new.feature <> 'gym' then return new; end if;
     target := jsonb_build_object('page','social','gymId',new.gym_id,'gymTab',new.gym_tab);
@@ -67,8 +67,8 @@ create or replace function public.sync_android_push_pilot_plan(
   p_user uuid, p_week date, p_revision integer, p_zone text, p_jobs jsonb
 ) returns void language plpgsql set search_path = '' as $$
 begin
-  if now() < timestamptz '2026-12-02 00:00:00+08'
-     or now() >= timestamptz '2026-12-03 00:00:00+08' then return; end if;
+  if now() < timestamptz '2026-12-04 00:00:00+08'
+     or now() >= timestamptz '2026-12-05 00:00:00+08' then return; end if;
   perform 1 from public.daily_plan_weeks
     where user_id = p_user and week_start = p_week and revision = p_revision for share;
   if not found then return; end if;
@@ -83,8 +83,8 @@ begin
   cross join lateral (
     select ((x.target->>'date')::date + make_interval(mins => x.minute)) at time zone p_zone as due
   ) t
-  where t.due >= greatest(clock_timestamp() - interval '1 minute', timestamptz '2026-12-02 00:00:00+08')
-    and t.due < timestamptz '2026-12-03 00:00:00+08'
+  where t.due >= greatest(clock_timestamp() - interval '1 minute', timestamptz '2026-12-04 00:00:00+08')
+    and t.due < timestamptz '2026-12-05 00:00:00+08'
     and exists (select 1 from public.android_push_pilot_devices d where d.user_id = p_user and x.feature = any(d.features))
   on conflict do nothing;
 end;
@@ -97,8 +97,8 @@ language sql set search_path = '' as $$
     select q.user_id,q.event_key
     from public.android_push_pilot_queue q
     join public.android_push_pilot_devices d on d.user_id=q.user_id
-    where now() >= timestamptz '2026-12-02 00:00:00+08'
-      and now() < timestamptz '2026-12-03 00:00:00+08'
+    where now() >= timestamptz '2026-12-04 00:00:00+08'
+      and now() < timestamptz '2026-12-05 00:00:00+08'
       and not q.claimed and q.due_at between now()-interval '5 minutes' and now()
       and q.feature=any(d.features)
       and (q.plan_week is null or exists (
